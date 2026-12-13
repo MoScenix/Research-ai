@@ -1,0 +1,36 @@
+Build directory: /var/folders/gb/dw9986gj5tg5wstjn7kk3szw0000gn/T//round-cost.QyPnrUW4
+Darwin arm64
+Python 3.14.6
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+/Users/moscenix/Projects/school/科创/autoresearch/runtime/lean-4.36.0-darwin_aarch64/bin/lean -DwarningAsError=true lean/BatchedReadOnceDNF.lean
+'BatchedReadOnceDNF.forces_true_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.forces_false_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.untouched_term_forces_last_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.dyadic_chord' depends on axioms: [propext, Quot.sound]
+/Users/moscenix/Projects/school/科创/autoresearch/runtime/lean-4.36.0-darwin_aarch64/bin/lean -DwarningAsError=true lean/BatchedReadOnceDNFExchange.lean
+'BatchedReadOnceDNF.prefix_exchange_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.prefix_exchange_nonincrease' depends on axioms: [propext, Classical.choice, Quot.sound]
+/Users/moscenix/Projects/school/科创/autoresearch/runtime/lean-4.36.0-darwin_aarch64/bin/lean -DwarningAsError=true lean/BatchedReadOnceDNFResidualExchange.lean
+'BatchedReadOnceDNF.residual_exchange_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.scaled_residual_increment_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.residual_exchange_nonincrease' depends on axioms: [propext, Classical.choice, Quot.sound]
+/Users/moscenix/Projects/school/科创/autoresearch/runtime/lean-4.36.0-darwin_aarch64/bin/lean -DwarningAsError=true lean/BatchedReadOnceDNFWindows.lean
+'BatchedReadOnceDNF.Windows.fair_eq_false_plus_depth' depends on axioms: [propext, Quot.sound]
+'BatchedReadOnceDNF.Windows.fair_le_twice_false' depends on axioms: [propext, Quot.sound]
+'BatchedReadOnceDNF.Windows.window_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.Windows.overlap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+python3 -B checks/check_observations.py
+Verified 90 cases using exact rational arithmetic.
+python3 -B checks/check_stopped_transcripts.py
+Verified in 0.477 s.
+python3 -B checks/check_two_round_sweep.py
+Verified exact cost and tie-broken batch on 2713 partitions through n=20, 42 equal-width cases, and 200 seeded mixed cases in 0.374 s.
+python3 -B checks/check_batched_bellman.py
+Verified 66 formulas, 187374 partial assignments, and 254 restricted/unrestricted comparisons (through 4 rounds) in 9.361 s.
+python3 -B checks/check_residual_partition_dp.py
+Verified 66 formulas, 416 exact optima, 2801 action distributions and 9371 adjacent-inversion comparisons in 11.658 s.
+Compiling manuscript/round-cost-v2.tex
+Title:           How Many Rounds Does Stochastic Read-Once DNF Evaluation Need?
+Pages:           13
+Page size:       612 x 792 pts (letter)
+All checks passed.

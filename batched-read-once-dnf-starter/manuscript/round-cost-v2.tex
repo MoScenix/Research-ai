@@ -1,0 +1,448 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks,pdfauthor={},pdftitle={How Many Rounds Does Stochastic Read-Once DNF Evaluation Need?}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\KL}{D_{\rm KL}}
+\newcommand{\ls}{\log^*}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\seq}{\OPT_{\rm seq}}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\gap}{\Delta}
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\emergencystretch}{1.5em}
+\title{How Many Rounds Does Stochastic\\Read-Once DNF Evaluation Need?}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}\normalsize
+A testing algorithm must evaluate an OR of disjoint ANDs on independent fair bits. In each round it commits to a set of unit-cost queries and pays for the entire set before seeing the answers. How many rounds suffice to match the expected cost of a fully adaptive algorithm? We prove that the optimal round budget for any fixed approximation factor greater than one is $\Theta(\log n\,\ls n)$, where $\ls$ denotes the iterated logarithm. More generally, for a target ratio $2\le B\le n$ the optimal worst-case round budget is
+\[
+ \Theta\!\left(\frac{\log n}{\log B}
+    (1+\ls n-\ls B)\right).
+\]
+The leading constant is one when both $\log B$ and $\ls n-\ls B$ diverge. The lower bound charges the information gained by an adaptive transcript to the cost of testing a single AND with a limited number of rounds. A family with a harmonic tail forces this cost at many scales.
+
+For few rounds we determine the cost ratio itself up to absolute constants. Put $L=\lceil\log_2 n\rceil$ and $a=\log_2(n/L)/r$. When $2^a$ is at least a sufficiently large constant times $L$, the sharp ratio is $\Theta(L2^a/\min\{r,a\})$. It specializes to $\Theta(\sqrt{n\log n})$ for two rounds. The proof combines shifted geometric prefixes with two families of lower bounds, one with widely spaced term widths and one with consecutive widths. We also give an exact polynomial-time algorithm for two rounds and a $2^{O(\sqrt n)}$-time algorithm for arbitrary budgets.
+\end{abstract}
+\newpage
+\setcounter{page}{1}
+
+\section{Introduction}
+
+Suppose several routes can carry a message. A route works if all its components work, and the routes have no components in common. A sequential tester can discard a route after one failed test and stop the search as soon as one route works. When tests run in parallel, each decision to launch a batch risks paying for work that a single answer would have made unnecessary. Even with independent, identical components, it is unclear how many opportunities to revise a batch are needed to approach sequential cost.
+
+Formally, $f=\bigvee_{i=1}^m T_i$ is a read-once DNF on $n$ independent fair bits. Each $T_i$ is an AND of $w_i\ge1$ bits, with $\sum_i w_i=n$. Negations can be absorbed into the bits. A round chooses an arbitrary set of variables using previous answers, pays its cardinality, and receives all its answers together. The algorithm must be correct on every input and use at most $r$ rounds on every path. Write $\OPT_r(f)$ for the minimum expected cost and $\seq(f)$ for the optimum with feedback after every bit. Define
+\[
+ G_r(n)=\max_{f\text{ on }n\text{ bits}}\frac{\OPT_r(f)}{\seq(f)},
+ \qquad \RR_B(n)=\min\{r\ge1:G_r(n)\le B\}.
+\]
+Use base-two logarithms except for $\ln$. Define $\ls x$ as the number of logarithms needed to reach a value at most one. All constants below are absolute unless subscripted.
+
+\begin{theorem}[Rounds for a target cost]\label{thm:inverse}
+For $2\le B\le n$, uniformly in both parameters, put $\gap=\ls n-\ls B$. Then
+\[
+ \RR_B(n)=\Theta\!\left(\frac{\log n}{\log B}(1+\gap)\right).
+\]
+If $B\to\infty$ and $\gap\to\infty$, then $\RR_B(n)=(1+o(1))\gap\log n/\log B$.
+For each fixed $\epsilon>0$, $\RR_{1+\epsilon}(n)=\Theta_\epsilon(\log n\,\ls n)$.
+\end{theorem}
+
+In particular, $O(\log n)$ rounds cannot guarantee any constant factor. More precisely, for every fixed $c>0$,
+\begin{equation}\label{eq:boundary}
+ \log G_{\lfloor c\log n\rfloor}(n)=(1/c+o(1))\ls n.
+\end{equation}
+To see this, substitute $B=2^{(1\pm\eta)\ls n/c}$ for any fixed $0<\eta<1$. Here $\ls B=o(\ls n)$, so the two budgets straddle $\lfloor c\log n\rfloor$ for large $n$. Let $\eta$ tend to zero.
+
+\begin{theorem}[Cost for few rounds]\label{thm:gap}
+Let $L=\ceil{\log n}$, $a=\log(n/L)/r$, and $K=2^a$. For all sufficiently large $n$ and all integers $r\ge2$ with $K\ge C_0 L$ for an absolute constant $C_0$,
+\[
+ G_r(n)=\Theta\!\left(\frac{LK}{\min\{r,a\}}\right).
+\]
+The upper bound holds for $a\ge2$. For fixed $r\ge2$ this gives $\Theta_r(n^{1/r}(\log n)^{1-1/r})$.
+\end{theorem}
+
+The change at $r\asymp\sqrt{\log n}$ concerns the ratio itself. Constant-factor bounds on the inverse function alone could lose a constant in the exponent of the cost. The upper bounds in both theorems are constructive. The next result concerns exact optimization on an individual formula.
+
+\begin{theorem}[Optimal batches]\label{thm:alg}
+Sort live terms by their current widths $w_1\le\dots\le w_m$. An optimal next batch can leave $c_1\le\dots\le c_m$ bits unqueried, with $0\le c_i\le w_i$. Thus the terms queried in full form a prefix. An optimal policy can be computed in polynomial time for two rounds and $2^{O(\sqrt n)}$ time for arbitrary budgets.
+\end{theorem}
+
+\paragraph{Why the round count is a product.}
+Testing a single long AND for constant expected cost takes about $\ls n$ batches. Searching for a true term can require $\log n$ successive increases in the number of terms examined. A tester can start new terms while waiting for earlier ones to finish. This overlap is the main obstacle to multiplying the two lower bounds.
+
+We run the tester under a single reference law $Q$ in which every term is false. It must then reach every term. For each scale $2^j$, we compare $Q$ with the law in which only shorter terms are forced false. The comparison stops just before a large expenditure. Fixing all terms except one turns even a history-dependent stopping rule into an experiment with a single all-ones path. Its relative entropy is controlled by the optimal cost of an AND. Thus a rapid increase in spending on the false path also occurs with appreciable probability under a much more likely input law. Charging these increases to the original expected cost limits how often the tester can overlap work across scales.
+
+\paragraph{Why two lower-bound families appear.}
+With few rounds we need a multiplicative bound on the probability of a particular history. A term touched earlier can have high conditional success probability. A term first touched in the latest batch either consumes many queries or contributes very little variance to the likelihood ratio. We prove a comparison simultaneously over all histories on a typical false execution. Widely spaced layers force one expensive batch. Consecutive widths force a large sum of expenses via a deterministic inequality involving the last two cumulative costs. A geometric search with a finite choice of shifts attains the better bound in each range.
+
+\paragraph{Related work.}
+Boros and \"Unl\"uyurt's optimal sequential order for two-level systems is described in~\cite[Section 2]{HKLW22} and originates in~\cite{BU00}. Hellerstein, Kletenik, Liu and Witter give a $\Theta(\log n)$ gap for fixed permutations with immediate stopping in this same fair-bit model~\cite[Section 2.1, Theorems 1 and 2]{HKLW22}. Their truncation of wide terms is useful here. A fixed permutation can stop inside what would be a single paid batch, while an adaptive batch tester can change the remaining order. Random geometric shifts appear in online bidding~\cite[Theorem 1(b), p.~462]{CKNY08}. We limit both the number of thresholds and their final position.
+
+Agarwal, Assadi and Khanna study stochastic submodular cover with a permutation and a stopping threshold in each round~\cite[Remark 1.1]{AAK19}. Ghuge, Gupta and Nagarajan give set-based guarantees allowing a failure probability, and a probability-one lower example with exponentially growing costs~\cite[Appendix A]{GGN21}. Encoding a DNF as a submodular goal can require exponential goal value even for disjoint pairs~\cite[Theorem 4.2]{DHK14}. Agnetis, Hermans, Leus and Rostami's deadline model contains our single AND at unrestricted capacity~\cite[Section 3, Eq.~(1)]{AHLR22}. Tan, Xu and Nagarajan optimize expected work plus a setup fee per batch~\cite[Theorem 1.1]{TXN25}. A fee need not enforce a pathwise deadline. For example, a fair three-bit AND has two-round optimum $2$, while sequential testing costs $7/4$ in both expected work and expected rounds. Subtracting twice the fee from the optimum with any nonnegative fee gives at most $7/4$.
+
+\section{Preliminaries}\label{sec:pre}
+A transcript records the queries and answers so far. It determines the value precisely when a term has been observed entirely true or every term has an observed zero. Otherwise setting unseen bits to zero gives a false completion, and completing one live term with ones gives a true completion. We call a term live until a zero is seen. We may take strategies deterministic, omit repeated queries and pad executions with empty batches. Indeed the input space is finite, so almost every random seed of a zero-error strategy is correct on every input. Its expected cost is an average over such seeds.
+
+\begin{lemma}[Last batch]\label{lem:last}
+At an undetermined transcript a final batch is sufficient exactly when it contains all unseen bits of all live terms.
+\end{lemma}
+\begin{proof}
+Those queries suffice. For any omitted live bit, complete its term to true and every other term to false. This is feasible by disjointness and the absence of a true certificate. Flipping the omitted bit reverses the output while preserving all answers in the same planned batch.
+\end{proof}
+
+Sort by nondecreasing width. Let $I$ be the first true rank, set to $m$ if all terms are false. Put $R=\E I$ and $q_i=2^{-w_i}$. The sequential rule tests each term to completion or its first zero, in this order~\cite[Section 2]{HKLW22}. Thus
+\begin{equation}\label{eq:seq}
+ R\le\seq(f)=\sum_{i=1}^m \Prb(I\ge i)\,2(1-q_i)\le 2R .
+\end{equation}
+The lower bound also follows by relaxing a query to reveal a whole term's truth value for unit cost. On first touch, sample its full assignment conditional on this value and simulate all its bit answers. This simulation respects batches. Until a success the oracle sees only failures, so exchanging adjacent terms places larger probabilities first.
+
+\paragraph{Padding.}
+If a construction uses fewer than $n$ bits, append one disjoint AND on all missing bits. For each fixed false assignment of the added term a strategy induces one on the original instance by simulating the added bits for free. The new optimum in $r$ rounds is at least half the old one. The sequential optimum increases by at most two, by testing the added term last. This changes any ratio lower bound by at most a factor of six.
+
+
+\section{The cost of information in a bounded number of rounds}\label{sec:info}
+For a fair AND of width $w$ let $A_h(w)$ denote its optimum in at most $h\ge1$ rounds. Its only continuing path has all answers one, giving
+\begin{equation}\label{eq:and}
+ A_h(w)=\min_{0=s_0\le s_1\le\cdots\le s_h=w}
+ \sum_{\ell=1}^h (s_\ell-s_{\ell-1})2^{-s_{\ell-1}},
+\end{equation}
+over integer depths. Truncating a schedule shows monotonicity in $w$. Adding $w-s$ queries to the last batch gives $A_h(w)\le A_h(s)+w-s$. For $s\ge1$ this implies
+\begin{equation}\label{eq:stretch}
+ A_h(w)\le 2^{w-s}A_h(s)\qquad (1\le s\le w),
+\end{equation}
+since $A_h(s)\ge1$ and $1+w-s\le2^{w-s}$.
+
+\begin{lemma}[Depth and cost]\label{lem:tower}
+If $A_h(w)\le M$ for $M\ge2$, then $\ls w\le h+\ls M+O(1)$. Conversely, for any even integer $D\ge8$ a schedule of cost at most $D+1$ reaches width $w\ge D$ in at most $\ls w-\ls D+O(1)$ rounds.
+\end{lemma}
+\begin{proof}
+For the lower bound, every step satisfies $s_{\ell+1}\le s_\ell+M2^{s_\ell}$. With $u_\ell=s_\ell+2M$ this gives $u_{\ell+1}\le 2^{u_\ell}$, using $1+3M\le 2^{2M}$. Iterate from $u_0=2M$.
+
+For the upper bound use cumulative depths $D_0=D$, $D_{\ell+1}=2^{D_\ell/2}$, capped at $w$. The cost beyond the first batch is bounded by $\sum_{\ell\ge0}2^{-D_\ell/2}\le 1/8$, since $D_{\ell+1}\ge D_\ell+2$. Also $D_{\ell+1}/4\ge 2^{D_\ell/4}$. Thus $D_\ell/4$ grows by at least one exponential per step. To make the counts precise, $\ls x$ is the least $i$ with $x\le T_i$, where $T_0=1$ and $T_{i+1}=2^{T_i}$. A constant multiplier changes this count by $O(1)$, and starting just above $T_j$ takes at most $i-j$ exponentiations to reach $T_i$.
+\end{proof}
+
+Let $P$ denote the fair input law, $Q=P(\cdot\mid f=0)$ and $P_j$ the law conditioning just the terms of width less than $j$ to be false. Each law is a product across terms. Under $Q$, bits within a term can be dependent. For a width-$w$ term of probability $q=2^{-w}$ the likelihood ratio of the false-conditioned to the fair law on $s$ observed bits is
+\begin{equation}\label{eq:lr}
+ \ell_{w,s}(y)=\frac{1-q2^s\ind\{y=1^s\}}{1-q},\qquad
+ \chi^2_{w,s}=\E_{\rm fair}(\ell_{w,s}-1)^2
+ =\frac{q^2(2^s-1)}{(1-q)^2}.
+\end{equation}
+A transcript of a deterministic algorithm, even stopped using past answers, fixes a cylinder of assignments. Consequently its $Q/P_j$ likelihood ratio is the product of~\eqref{eq:lr} over terms of width at least $j$, using the actual observed bits in each term. A planned batch recorded without answers introduces no new factor.
+
+\begin{lemma}[Stopped transcript]\label{lem:kl}
+Fix $0<u<v$ and $h\ge1$. Stop immediately before the first batch that would bring cumulative spending to at least $v$. Starting with the first batch that would bring it to at least $u$, allow at most $h$ batches of answers, recording the next planned size for free. The earlier stopping rule takes precedence. For the resulting transcript $H$,
+\[
+ \KL(Q_H\Vert (P_j)_H)
+ \le 2^{1-j}u+\frac{4\,2^{-j}v}{A_h(j)} .
+\]
+Here $\KL(Q\Vert P)=\E_Q\ln(Q/P)$ uses natural logarithms. If $h=0$, only the first summand is needed.
+\end{lemma}
+\begin{proof}
+Take the logarithm of the product and sum expectations under $Q$. For each term of width $w\ge j$, fix the complete assignments of all other terms under $Q$. Follow the procedure with the selected term answering only ones. Let $s$ be the number of its bits read on this path. First touch, including whether it occurs before the batch crossing $u$, is determined by the fixed assignments alone. Rules are defined also on the hypothetical all-ones branch, which can leave the support of $Q$.
+
+If $s=0$, the contribution vanishes. Otherwise the event of seeing only ones in this term is exactly that its $s$ designated bits are all ones. After any observed zero, the factor in~\eqref{eq:lr} stays $1/(1-q)$ regardless of future choices. Hence the conditional expectation of its log factor is exactly the relative entropy of the fixed $s$-bit projection. This remains true for $s=w$, using $0\ln 0=0$. By $\ln x\le x-1$, it is at most
+\[
+ \chi^2_{w,s}\le 2q\,2^{s-w}.
+\]
+Indeed $(2^s-1)/(2^w-1)\le2^{s-w}$ and $1/(1-q)\le2$. The expected number of early first touches is the sum of their individual probabilities, since the first-touch decision for each term is unchanged by varying its own bits. The actual count is bounded by $u$ pathwise. Early terms therefore contribute at most $2^{1-j}u$ after averaging.
+
+For a later first touch, let $0=s_0<\cdots<s_b=s$ be the successive positive query depths on the designated path. We have $b\le h$. The conditional probability under $Q$ of reaching the $\ell$th increment is at least
+\[
+ (2^{-s_{\ell-1}}-q)/(1-q)\ \ge\ 2^{-s_{\ell-1}}/2 ,
+\]
+since $s_{\ell-1}<w$. The conditional mean number of queries to this term is therefore at least $A_h(s)/2$ by~\eqref{eq:and}. By~\eqref{eq:stretch} its entropy contribution is at most $4q/A_h(w)$ times this conditional mean. Integrate over the fixed assignments and sum over terms, using monotonicity and total expenditure less than $v$. With zero allowed batches there are no late terms.
+\end{proof}
+
+\section{Rounds for a target cost}\label{sec:rounds}
+\subsection{A harmonic family}
+For each $1\le j\le d$ take the smallest $m_j$ with $(1-2^{-j})^{m_j}\le1/2$, using $m_j$ disjoint width-$j$ terms. Then $m_j=\Theta(2^j)$ and the probability of failure in layer $j$ is between $(1-2^{-j})/2$ and $1/2$. Since $\prod_{j\ge1}(1-2^{-j})\ge1/4$, the probability $p_{<j}$ that every shorter term fails satisfies
+\[
+ p_{<j}\asymp 2^{-j}\quad(1\le j\le d+1).
+\]
+There are $m=\Theta(2^d)$ terms and $n_d=\Theta(d2^d)$ variables. Failure of the first $s$ terms has probability $\Theta(1/(s+1))$, by bracketing with adjacent layers. In particular $\seq=O(d)$. Take the largest $d$ fitting $n$. Then $d=\log n-O(\log\log n)$. By padding, a ratio at most $B$ at size $n$ gives an $r$-round strategy on this family with expected cost at most $C B d$ for an absolute $C$.
+
+\subsection{The lower bound}
+On the harmonic family write $S_t$ for cumulative queries after $t$ batches, $S_0=0$, and $\tau(x)=\min\{t:S_t\ge x\}$, with missing crossings set to infinity. Under $Q$, every term needs a zero, so $S_r\ge m$. Fix a parameter $M\ge2$ and consider integers $j$ in
+\[
+ {\cal J}=\{j:\ceil{\sqrt d}\le j\le d,\quad v_j=MB2^j\le m\},
+ \qquad u_j=2^j/M .
+\]
+If a planned crossing is absent we pad the run by empty batches. Let $F_j$ be the event $\tau(v_j)<\infty$ and $\tau(v_j)-\tau(u_j)\le h$. The stopping rule of Lemma~\ref{lem:kl} recognizes $F_j$ even if one batch crosses both levels. The free size record is crucial when the difference is exactly $h$.
+
+Suppose $A_h(\ceil{\sqrt d})\ge M^2B$ or $h=0$. Pinsker's inequality and Lemma~\ref{lem:kl} yield
+\begin{equation}\label{eq:fast}
+ Q(F_j)\le P_j(S_r\ge v_j)+\sqrt{3/M}.
+\end{equation}
+In fact the entropy bound is at most $6/M$. Here $P_j$ conditions on an event of probability $p_{<j}$. Since $P(S_r\ge v_j)\ge p_{<j}P_j(S_r\ge v_j)$ and $\sum_{j:v_j\le x}v_j\le2x$, we get
+\begin{equation}\label{eq:charge}
+ \sum_{j\in{\cal J}}P_j(S_r\ge v_j)
+ \le \frac{O(1)}{MB}\sum_{j\in{\cal J}}v_j P(S_r\ge v_j)
+ \le O(d/M).
+\end{equation}
+All crossing times in the next count are on the \emph{same} $Q$ execution. A round index $t$ contributes to $\tau(v_j)-\tau(u_j)$ just when $u_j\le S_t<v_j$. At most $\ceil{\log(M^2 B)}$ integers $j$ qualify. On $F_j^c$ the difference is at least $h+1$ under $Q$. Summing gives
+\begin{equation}\label{eq:count}
+ r\ceil{\log(M^2B)}
+ \ \ge\ (h+1)\left(|{\cal J}|(1-\sqrt{3/M})-O(d/M)\right).
+\end{equation}
+
+First take $M$ a sufficiently large absolute constant. If $\log B\le d/2$, then $|{\cal J}|\ge d/3$ for large $d$. We may take $h=\max\{0,\gap-C_1\}$ for a sufficiently large integer $C_1$, by Lemma~\ref{lem:tower}. Indeed $\ls\ceil{\sqrt d}\ge\ls n-O(1)$ and $\ls(M^2 B)\le\ls B+O(1)$. These estimates follow from the tower definition, since squaring a large number costs at most one additional exponential. This proves the claimed order. For $\log B>d/2$, both $\gap$ and $\log n/\log B$ are bounded, so one necessary round suffices for the lower bound.
+
+When $B,\gap\to\infty$, choose $M=\log B$. Still $\ls(M^2B)\le\ls B+O(1)$, so $h=\gap-O(1)$ works. Here $\log B=o(d)$, since otherwise $B$ would be at least a fixed power of $n$ along a subsequence. Hence $|{\cal J}|=(1-o(1))d$ and $\ceil{\log(M^2B)}=(1+o(1))\log B$. Equation~\eqref{eq:count} gives the lower bound with leading constant one.
+
+\subsection{Upper bounds}
+Divide the terms in width order into consecutive blocks. Fully resolve a block before starting the next one, stopping at any true certificate. Within a block test all terms concurrently, abandoning a term on its first zero. For any block its reach event depends only on earlier blocks. We may upper bound cost by finishing every reached block. Let $J$ be the last rank in the block containing $I$.
+
+For large $B$, take $D=2\ceil{\log B}$ and $g=\floor{B/(D+1)}\ge2$. Use block endpoints $g,g^2,g^3,\ldots$, truncated to $m$. Then $J\le gI$, so Lemma~\ref{lem:tower} gives expected cost at most $(D+1)gR\le B\seq$. Each block uses at most $\gap+O(1)$ rounds because $\ls D=\ls B+O(1)$. There are at most $\ceil{\log n/\log g}$ blocks. This proves the required order and also the upper leading constant when $B,\gap\to\infty$, as then $\log g\sim\log B$ and $\log n/\log B\to\infty$.
+
+For $0<\epsilon\le1$, let $\delta=\epsilon/8$. After rank $s$ end the next block at $\min\{m,\floor{(1+\delta)(s+1)}\}$. This gives $O_\epsilon(\log(n+1))$ blocks and $J\le(1+\delta)I$. Test a term bit by bit for the first $b=\ceil{\log(9/\delta)}$ bits, then apply the schedule starting at depth eight to its remainder. Early completion only helps. Relative to the sequential cost $c_i=2(1-q_i)$ of that term, the excess is at most $9\cdot2^{-b}\le\delta$. Each block takes $\ls n+O_\epsilon(1)$ rounds. By independence on entry, the cost is at most
+\[
+ \E\sum_{i\le J}(c_i+\delta)
+ \le \seq+2\E(J-I)+\delta\E J
+ \le \seq+(3\delta+\delta^2)R\le(1+\epsilon)\seq .
+\]
+This handles bounded $B\ge2$ as well. Monotonicity supplies the lower bound below two, completing Theorem~\ref{thm:inverse}.
+
+
+\section{Cost for few rounds}\label{sec:few}
+\subsection{Shifted prefixes}
+Use $L,a,K$ from Theorem~\ref{thm:gap} and assume $a\ge2$. Set $b=\min\{r,\floor a\}$, $z=a+b/r$, and choose an integer $U$ uniformly from $0,\ldots,b-1$. In each round $1\le t<r$ extend the prefix to rank $\min\{m,\ceil{x_t}\}$, where
+\[
+ x_t=2^{tz-U}.
+\]
+For each new term read the first $\min\{w_i,2L\}$ bits. Stop at a certificate, using Lemma~\ref{lem:last} if a last batch is needed. The exceptional event that some term wider than $2L$ starts with $2L$ ones contributes at most $n^2 2^{-2L}\le1$ in expectation.
+
+Fix a nonexceptional assignment. Reaching a round $t>1$ requires $x_{t-1}< I$. Charge at most $4Lx_t$ for each early round reached, using $x_1\ge1$. The same bound covers the last batch since $x_r=2^{b-U}n/L\ge n/L$. Summing the first-round bounds over shifts costs at most $8L2^z$. For later rounds the exponents $(t-1)z-U$ across all pairs $(t,U)$ are separated by at least one, since $z\ge b$. Thus
+\[
+ \sum_{U=0}^{b-1}\sum_{t=2}^{r} x_{t-1}\ind\{x_{t-1}<I\}\le2I.
+\]
+Multiplying by $4L2^z$, adding the first round, and dividing by $b$ gives mean cost $O(LKI/b)$, as $2^z\le2K$. Now apply~\eqref{eq:seq}. A deterministic choice follows by minimizing the prefix bound averaged over $I$ under the original law, adding the same exceptional-event bound for every shift. One may use integer ceilings for the charges and the necessary reach condition $\ceil{x_{t-1}}<I$ in this bound. These ceilings are computable by taking $r$th powers and comparing rationals.
+
+\subsection{A simultaneous comparison of prefix probabilities}\label{sec:compare}
+Write $H_t$ for the history after $t$ rounds, $B_t$ for the size of batch $t$, and $S_t=\sum_{i\le t}B_i$. Let $S_{-1}=S_0=0$. For a history $H$ write $P(H)$ for the mass of its cylinder, and similarly for $Q$.
+
+\begin{lemma}[One event for all prefixes]\label{lem:path}
+There are absolute constants $j_0$ and $c>0$ such that with $Q$-probability at least $1/2$ the following holds simultaneously for every $t\ge1$ and integer $j\ge j_0$:
+\begin{equation}\label{eq:cond}
+ S_{t-1}\le 2^j,\qquad S_t\le j2^j
+ \quad\Longrightarrow\quad
+ P(H_t)/Q(H_t)\ge c\,p_{<j},
+\end{equation}
+where $p_{<j}$ is the fair probability that all terms of width less than $j$ are false.
+\end{lemma}
+\begin{proof}
+In $Q(H_t)/P(H_t)$ the product of factors from widths below $j$ is at most $1/p_{<j}$ by~\eqref{eq:lr}. For any width $w\ge j$ the natural log of the factor is at most $-\ln(1-2^{-w})\le2^{1-j}$. At most $2^j$ such terms were touched before round $t$ under~\eqref{eq:cond}. Among fresh terms of width $w\ge j$, at most $2B_t/j$ receive more than $w/2$ queries. These two groups together contribute at most six to the natural log of the ratio.
+
+For the remaining fresh terms ($1\le s\le w/2$), condition on $H_{t-1}$. Their identities and queried subsets are fixed and their answers are independent across terms under $Q$. Let $Z$ be the product of their likelihood ratios and $V=\sum\chi^2_{w,s}$. Under the product fair law of these projections $\E Z=1$ and $\E Z^2=\prod(1+\chi^2_{w,s})\le e^V$. Under their $Q$ law,
+\[
+ \Prb_Q(Z>2\mid H_{t-1})
+ =\E_{\rm fair}[Z\ind\{Z>2\}]
+ \le 2\E_{\rm fair}(Z-1)^2\le 2(e^V-1).
+\]
+Here $x\le2(x-1)^2$ for $x>2$. By~\eqref{eq:lr}, $V\le4B_t2^{-3j/2}$. When $S_t\le j2^j$ this is at most one for sufficiently large $j_0$, so the conditional failure probability is $O(B_t2^{-3j/2})$. Both spending conditions are known before the answers arrive. On each path $\sum_{t:S_t\le j2^j}B_t\le j2^j$. Thus the union bound over rounds costs $O(j2^{-j/2})$ for this $j$. Summing over $j\ge j_0$ costs at most $1/2$ for a large enough $j_0$. On the complementary event take $c=e^{-6}/2$.
+\end{proof}
+
+The comparison can be used at a scale selected after seeing the answers. In particular, for a deterministic algorithm,
+\begin{equation}\label{eq:account}
+ \E_P S_r\ \ge\ \E_Q\sum_{t=1}^r B_t
+          \frac{P(H_{t-1})}{Q(H_{t-1})}.
+\end{equation}
+Indeed $B_t$ is fixed at $H_{t-1}$. Summing over positive-$Q$ histories omits only nonnegative costs. This is an inequality because some fair histories certify a true term. Call the event of Lemma~\ref{lem:path} good. The qualification is necessary. With $j2^j$ width-$j$ terms, probe one bit in each. The history of all zero answers meets both spending conditions and has $p_{<j}=1$, yet its $P/Q$ ratio is $(1-2^{-j})^{j2^j}\le e^{-j}$.
+
+\subsection{Widely spaced widths}\label{sec:sparse}
+We first force a cost ratio $\Omega(LK/r)$ throughout the claimed lower-bound range. Set $k=\floor a-4$ and
+\[
+ K_i=2^{k+\ceil{\log(r/i)}},\qquad
+ N_i=\prod_{\ell=1}^i K_\ell,\qquad w_i=\log N_i
+ \quad (1\le i\le r),\qquad N_0=1 .
+\]
+The varying factors balance the cost $w_i K_i$ across layers. For $C_0$ large we have $K_i\ge 8L$, $w_1\ge j_0$ and $w_i\ge ik$. Also
+\[
+ N_r\le(2^{k+1})^r r^r/r!\le (eK/8)^r,
+ \qquad w_r\le L ,
+\]
+using $r!\ge(r/e)^r$. Construct the following disjoint layers.
+\begin{itemize}
+\item Layer zero consists of $w_1$ singletons, all false with probability $1/K_1$.
+\item For $1\le i\le r-2$ use the least number of width-$w_i$ terms making the all-false probability at most $1/K_{i+1}$.
+\item Layer $r-1$ contains $N_r$ terms of width $w_{r-1}$.
+\end{itemize}
+A middle layer has at most $1+N_i\ln K_{i+1}$ terms. As $\sum_{i\le r-2}N_i\le 2N_r/(8L)^2$ and $r\le L$, the total number of bits is at most $2LN_r\le n$ for large $n$. For $1\le i\le r-1$, minimality gives
+\begin{equation}\label{eq:prefixmass}
+ (2N_i)^{-1}\le p_{<w_i}\le N_i^{-1},
+\end{equation}
+since the rounding factors have product at least $1-\sum_{\ell\ge1,\,\ell<r}1/N_\ell\ge1/2$. The sequential tester reaches layer $i$ with probability at most $1/N_i$ and then tries at most $N_i$ terms in expectation. Counting layer zero, $\seq\le2r$.
+
+On a good false execution take the first $t<r$ with $B_t\ge w_t N_t/4$, setting $t=r$ if none exists. Prior to this batch $S_{t-1}\le w_{t-1}N_{t-1}/2$ for $t\ge2$, by geometric growth. For $t\ge3$, $S_{t-2}\le w_{t-2}N_{t-2}/2\le N_{t-1}$. Thus Lemma~\ref{lem:path} at history $H_{t-1}$ with $j=w_{t-1}$ gives a likelihood ratio $P/Q$ of at least $c/(2N_{t-1})$ by~\eqref{eq:prefixmass}. For $t=1$ the ratio is one. If $t=r$, at least $N_r/2$ last-layer terms remain untouched, so Lemma~\ref{lem:last} forces $B_r\ge w_{r-1}N_r/2$ in that single batch.
+
+In all cases the selected summand in~\eqref{eq:account} is $\Omega(rk2^k)=\Omega(LK)$, using $w_tK_t\ge rk2^k$ for $t<r$ and $w_{r-1}K_r\ge rk2^k/2$. Taking expectations and padding proves the required bound for $r\le a$.
+
+\subsection{Consecutive widths}\label{sec:dense}
+Assume $r\ge a$. Use the harmonic family of Section~\ref{sec:rounds} with largest feasible $d$. Set $X_t=1+S_t$, $l_t=1+\log X_t$ and
+\[
+ Z_t=\max\{X_{t-1},X_t/l_t\},\qquad Z_0=1 .
+\]
+On good executions $P(H_t)/Q(H_t)\ge c'/Z_t$ for some absolute $c'>0$. Indeed take $j=j_0+\ceil{\log Z_t}$, increasing the absolute $j_0$ if necessary. This gives $2^j\ge X_{t-1}$ and $j2^j\ge X_t$, since
+$j_0+\log X_t-\log(1+\log X_t)\ge (1+\log X_t)/2$ for $j_0\ge4$. For $j>d$ use $p_{<j}=p_{<d+1}\gtrsim 2^{-j}$. Thus the expected cost is at least a constant times the minimum on good paths of $\sum_{t=1}^r Y_t$, where
+\[
+ Y_t=(X_t-X_{t-1})/Z_{t-1}.
+\]
+
+\begin{lemma}[Growth of cumulative work]\label{lem:growth}
+On every such false path, $\sum_{t=1}^rY_t=\Omega(rd\,2^{d/r})$.
+\end{lemma}
+\begin{proof}
+Put $k'=d/r$, $K'=2^{k'}$. Since $n_d=\Theta(d2^d)$ and consecutive sizes have bounded ratio, $d=\log(n/L)+O(1)$. Hence $K'=\Theta(K)$ and $r\ge a$ gives $r^2\ge d-O(1)$. We may assume $K'\ge C_2 d$ with $C_2$ arbitrarily large by choosing $C_0$ accordingly.
+
+We have $l_t\le 2d$ for large $d$ since $S_t\le n_d$. Also $X_r\ge m\gtrsim2^d$, so $Z_r\ge c_2 2^d/d$ for some $c_2>0$. For all $t\ge1$,
+\begin{equation}\label{eq:step}
+ l_t Z_t=\max\{l_t X_{t-1},X_t\}
+       \le (4d^2+Y_t)Z_{t-1},
+\end{equation}
+using $X_{t-1}\le l_{t-1}Z_{t-1}$. Let $s$ be the last index with $\log X_s\le sk'/2$. It exists because $X_0=1$, and $s<r$. With $p=r-s$, $Z_s\le2^{sk'/2}$ and
+\[
+ \prod_{t=s+1}^r l_t\ge (d/2)^p \prod_{t=s+1}^r(t/r)
+ \ge (d/(2e))^p .
+\]
+The geometric mean of a suffix of an increasing sequence is at least that of the whole sequence. Multiplying~\eqref{eq:step} on the suffix and applying the arithmetic--geometric mean inequality gives
+\[
+ 4d^2+\frac1p\sum_{t>s}Y_t
+ \ge \frac{dK'}{2e}
+       \left(\frac{c_2\,2^{sk'/2}}{d}\right)^{1/p}.
+\]
+The parenthesized factor raised to $1/p$ is $\Omega(r/p)$. For $s\le r/2$, $p\ge r/2$ and $\log d=O(r)$, so it is bounded below by a positive constant. For $s>r/2$ its base-two logarithm is at least $d/(8p)$ for large $d$, and $d\ge r$. Since $2^{x/8}=\Omega(x)$ for $x\ge1$, this proves the bound. Taking $C_2$ large absorbs the additive $4d^2$. The result follows after multiplication by $p$.
+\end{proof}
+
+By~\eqref{eq:account} and the good event's probability, the fair expected cost is $\Omega(rdK')$. The sequential optimum is $O(d)$. Padding gives a ratio $\Omega(rK)=\Omega(LK/a)$, completing Theorem~\ref{thm:gap}.
+
+
+\section{Structure and computation of optimal policies}
+After an undetermined transcript, discard every falsified term and remove the observed ones from the remaining terms. Conditional on this transcript the unseen variables are still independent and fair. A batch may omit bits in discarded terms, whose answers can be simulated as private randomness. The residual problem is thus a new instance of the same model.
+
+\subsection{The exchange argument}
+Let $T_x$ be an independent fair AND of width $x$, with $T_0$ the constant true term. Fix $h\ge1$ and a formula $G$, and write $\alpha_x=\OPT_h(G\vee T_x)$ and $\beta=\OPT_h(G)$. For $d\ge c\ge0$, reveal $d-c$ fixed bits of $T_d$ for free. For each assignment to these bits, any original strategy can be simulated with the same round limit by supplying the known answers. The residual formula is $G\vee T_c$ if the revealed bits are all ones, and $G$ otherwise. In the latter case the other bits of $T_d$ can also be fixed and simulated without affecting the input law of $G$. Therefore
+\begin{equation}\label{eq:restriction}
+ \alpha_d\ge 2^{c-d}\alpha_c+(1-2^{c-d})\beta,
+ \qquad
+ 2^d(\alpha_d-\beta)\ge2^c(\alpha_c-\beta).
+\end{equation}
+
+Consider an optimal batch with at least two remaining rounds. Suppose adjacent terms of current widths $a\le b$ would retain $d>c$ bits, respectively, provided they survive the batch. Exchange these residual widths, leaving $c$ bits in the smaller term and $d$ in the larger one. The exchange is feasible because $0\le c<d\le a\le b$ and preserves the batch cost.
+
+Condition on the batch answers of other terms and let $G$ be their residual formula. If these answers certify a true term, both continuations have cost zero. Otherwise take $\alpha_x,\beta$ as above for the remaining round budget. The probability that the width-$d$ residual term survives changes from $u=2^{d-a}$ to $u'=2^{d-b}$. The probability for width $c$ changes from $v=2^{c-b}$ to $v'=2^{c-a}$. These survival events are independent, and $uv=u'v'$. When both survive the continuation problem is the same for either allocation, including the case $c=0$ where survival certifies a true term. It follows that the difference in continuation costs, original minus exchanged, is
+\begin{align*}
+ &(u-u')(\alpha_d-\beta)+(v-v')(\alpha_c-\beta)\\
+ &\qquad=(2^{-a}-2^{-b})
+    \big(2^d(\alpha_d-\beta)-2^c(\alpha_c-\beta)\big)\ge0
+\end{align*}
+by~\eqref{eq:restriction}. Repeated adjacent exchanges remove all inversions and preserve optimality. In the final round Lemma~\ref{lem:last} requires $c_i=0$ for every live term.
+
+\subsection{Exact optimization for arbitrary round budgets}
+A residual formula up to relabeling is an integer partition of at most $n$, represented by its sorted positive widths. For a fixed state, the exchange argument also bounds the number of relevant actions by the number of partitions of at most $n$. Choose the sorted positive part of $(c_1,\dots,c_m)$ and pad on the left by zeros to length $m$. Discard candidates with $c_i>w_i$. The action costs $\sum_i(w_i-c_i)$.
+
+A term survives its queries with probability $\rho_i=2^{c_i-w_i}$, independently of other terms. The continuation cost is zero if a term with $c_i=0$ survives. The probability that none of them survives is $\prod_{i:c_i=0}(1-\rho_i)$. For each $d>0$, compute the distribution of the number of width-$d$ survivors using the coefficients of
+\[
+ \prod_{i:c_i=d}(1-\rho_i+\rho_i z).
+\]
+Polynomial multiplication takes polynomial time in $n$. Iterate over the possible count vectors, with probabilities given by independence across widths. These vectors describe distinct residual partitions of at most $n$, and the empty one has value zero. This evaluates the action's expected continuation from the previous budget level of the table. Initialize one-round values by Lemma~\ref{lem:last}. Store a minimizing action at each table entry and apply it to the labeled terms in width order to implement the policy.
+
+The number of partitions of at most $n$ is $2^{O(\sqrt n)}$. For example, the generating function bound at $x=e^{-1/\sqrt n}$ gives
+\[
+ \sum_{s\le n} p(s)\le x^{-n}\prod_{\ell\ge1}(1-x^\ell)^{-1}
+ \le \exp\!\left(\sqrt n\left(1+\sum_{\ell\ge1}\ell^{-2}\right)\right),
+\]
+where $p(s)$ counts partitions of $s$. States, actions, and outcomes each have this bound and can be enumerated in polynomial time per candidate. Arithmetic uses dyadic rationals of $O(n+\log n)$ bits. In a weighted continuation, the transition probability denominator divides $2$ raised to the total number of queried bits, and the continuation value denominator divides $2$ raised to the number of variables in the successor. Their exponents sum to at most $n$. Budget levels above $n$ are unnecessary because repeated and empty queries can be omitted. The table construction gives the claimed time bound for arbitrary budgets.
+
+\subsection{Exact optimization for two rounds}
+For two rounds, sort the widths as $w_1\le\dots\le w_m$. Let $p$ be the number of terms queried in full in round one and put $D_p=\prod_{i\le p}(1-2^{-w_i})$. On failure of that prefix, suffix term $i>p$ is live with probability $2^{-s_i}$ if $s_i$ of its bits were queried. Lemma~\ref{lem:last} gives $w_i-s_i$ as its final cost when live. Thus
+\begin{equation}\label{eq:opt-two}
+ \OPT_2(f)=\min_{0\le p\le m}\left\{
+ \sum_{i\le p}w_i+\sum_{i>p}
+         \min_{0\le s<w_i}\big[s+D_p(w_i-s)2^{-s}\big]\right\}.
+\end{equation}
+The empty first batch is allowed when it is equivalent to using one round. Scanning all choices in~\eqref{eq:opt-two} after sorting uses $O(mn)$ arithmetic operations. The quantities are dyadic, with numerator and denominator bit lengths $O(n+\log n)$. A minimizing choice specifies the first batch. The live terms then specify the last batch. This proves Theorem~\ref{thm:alg}.
+
+\paragraph{Faster evaluation.}
+The marginal cost of increasing a suffix depth from $s-1$ to $s$ is $1-D_p(w_i-s+2)2^{-s}$, which increases with $s$. Choose the smallest minimizing depth. At $p=0$ initialize it by scanning the negative marginals from $s=1$, using $O(\log(w_i+1))$ steps. It decreases as $D_p$ decreases. An indexed heap on the active terms with positive depths, using keys $2^{s_i}/(w_i-s_i+2)$, gives the updates. When a term joins the prefix, remove its suffix contribution and update $D_p$. Repeatedly decrease the largest-key active term's depth while its key is at least $D_p$, updating the heap and the sums $\sum_{i>p}s_i$ and $\sum_{i>p}(w_i-s_i)2^{-s_i}$. The marginal condition gives the smallest minimizing depths after these updates. Maintaining the prefix width sum then evaluates~\eqref{eq:opt-two} from the width list in $O(m\log(1+n/m)\log(m+1))$ arithmetic operations, including sorting, since $\sum_i\log(w_i+1)\le m\log(1+n/m)$. Explicit variable labels may add $O(n)$ time to read or output. Comparisons use $O(n+\log n)$ bits.
+
+
+\section{Independent literals with unequal probabilities}\label{sec:bias}
+\begin{corollary}
+Fix $0<\eta\le 1/2$. Take the worst case also over independent literals with known probabilities of being true in $(0,1-\eta]$. Theorems~\ref{thm:inverse} and~\ref{thm:gap} continue to hold, with constants allowed to depend on $\eta$. The leading constant in Theorem~\ref{thm:inverse} remains one.
+\end{corollary}
+\begin{proof}
+The class includes fair inputs, giving all lower bounds. For the upper bounds take the optimal sequential order of~\cite[Section 2]{HKLW22}. Within a term test literals by increasing probability of being true. Visit terms by increasing ratio of their expected testing cost $c_i$ to their success probability. In this order $1\le c_i\le1/\eta$ and $\seq=\E\sum_{i\le I}c_i\ge R$.
+
+Let $b_\eta$ be the least positive integer with $(1-\eta)^{b_\eta}\le1/2$. In the shifted search read up to $2b_\eta L$ bits per term. The exceptional probability bound is unchanged and ordinary charges increase by at most $b_\eta$. In the block algorithm multiply all depth caps by $b_\eta$. Reaching depth $b_\eta s$ without a zero has probability at most $2^{-s}$. This multiplies the cost bound by at most $b_\eta$ without increasing the round count. For large $B$ use $g=\floor{B/(b_\eta(D+1))}$, still with $\log g\sim\log B$.
+
+For $0<\epsilon\le1$ choose $\delta=\eta\epsilon/4$. Test the first $b_\eta\ceil{\log(9b_\eta/\delta)}$ bits sequentially within each term, stopping at a zero, then use the scaled schedule with $D=8$. The expected excess per term is at most $\delta$. The blocks defined using this $\delta$ give total excess at most $(\delta/\eta+\delta(1+\delta))R\le\epsilon\seq$. This proves the corollary.
+\end{proof}
+The exact optimization in Theorem~\ref{thm:alg} uses the symmetry of fair literals. For example, two singletons with success probabilities $1/4$ and $1/2$ have equal widths, yet the two possible sequential orders cost $7/4$ and $3/2$. Widths alone no longer describe a state.
+
+\section{Scope and open questions}
+The two tradeoffs leave a quantitative question. When $2^a$ lies below a constant multiple of $\log n$, the inverse theorem controls the number of rounds but generally does not pin down $G_r(n)$ to a constant factor. Another question is whether exact optimization with three rounds is polynomial time. In the two-round algorithm a prefix failure probability separates the suffix terms. With an extra round the continuation chooses its own prefix after seeing the survivors.
+
+The proofs use independent terms for the likelihood factorization, fair bits for the relation between width and success probability, and correctness on all assignments to force the final batch. Charging a batch only up to its first certificate changes the last-batch argument. Arbitrary product measures without a uniform upper bound on literal success probabilities, and unequal test costs, are left open.
+
+\section*{Acknowledgements}
+OpenAI Codex was used to develop the round bounds, including the stopped-transcript and simultaneous likelihood arguments, to draft and revise the mathematical exposition, to assist with literature searches, and to generate verification code and selected Lean lemmas. The finite calculations and formalized lemmas cover only parts of the arguments.
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AAK19}
+Arpit Agarwal, Sepehr Assadi, and Sanjeev Khanna.
+\newblock Stochastic submodular cover with limited adaptivity.
+\newblock In \emph{SODA}, pages 323--342, 2019. See also \href{https://arxiv.org/pdf/1810.13351}{arXiv:1810.13351}.
+\newblock \href{https://doi.org/10.1137/1.9781611975482.21}{doi:10.1137/1.9781611975482.21}.
+
+\bibitem{AHLR22}
+Alessandro Agnetis, Ben Hermans, Roel Leus, and Salim Rostami.
+\newblock Time-critical testing and search problems.
+\newblock \emph{European Journal of Operational Research}, 296(2):440--452, 2022. See \href{https://arxiv.org/pdf/2101.05473}{arXiv:2101.05473}.
+\newblock \href{https://doi.org/10.1016/j.ejor.2021.03.038}{doi:10.1016/j.ejor.2021.03.038}.
+
+\bibitem{BU00}
+Endre Boros and Tongu\c{c} \"Unl\"uyurt.
+\newblock Sequential testing of series-parallel systems of small depth.
+\newblock \href{https://archive.dimacs.rutgers.edu/TechnicalReports/abstracts/1999/99-24.html}{DIMACS Technical Report 99-24}, 1999. Also in \emph{Computing Tools for Modeling, Optimization and Simulation}, pp. 39--73, \href{https://doi.org/10.1007/978-1-4615-4567-5_3}{Springer, 2000}.
+
+\bibitem{CKNY08}
+Marek Chrobak, Claire Kenyon, John Noga, and Neal E. Young.
+\newblock Incremental medians via online bidding.
+\newblock \emph{Algorithmica}, 50(4):455--478, 2008.
+\newblock \href{https://doi.org/10.1007/s00453-007-9005-x}{doi:10.1007/s00453-007-9005-x}.
+
+\bibitem{DHK14}
+Amol Deshpande, Lisa Hellerstein, and Devorah Kletenik.
+\newblock Approximation algorithms for stochastic Boolean function evaluation and stochastic submodular set cover.
+\newblock In \emph{SODA}, pages 1453--1466, 2014.
+\newblock \href{https://doi.org/10.1137/1.9781611973402.107}{doi:10.1137/1.9781611973402.107}.
+
+\bibitem{GGN21}
+Rohan Ghuge, Anupam Gupta, and Viswanath Nagarajan.
+\newblock The power of adaptivity for stochastic submodular cover.
+\newblock In \emph{ICML}, pages 3702--3712, 2021.
+\newblock \href{https://arxiv.org/abs/2106.16115}{Extended version, arXiv:2106.16115}.
+
+\bibitem{HKLW22}
+Lisa Hellerstein, Devorah Kletenik, Naifeng Liu, and R. Teal Witter.
+\newblock Adaptivity gaps for the stochastic Boolean function evaluation problem.
+\newblock \emph{Approximation and Online Algorithms}, pp. 190--210, 2022. Theorem numbering follows the \href{https://arxiv.org/pdf/2208.03810v1}{arXiv:2208.03810v1 PDF}.
+
+\bibitem{TXN25}
+Rayen Tan, Alex Xu, and Viswanath Nagarajan.
+\newblock A general framework for sequential batch-testing.
+\newblock \emph{Operations Research Letters}, 63:107348, 2025.
+\newblock \href{https://doi.org/10.1016/j.orl.2025.107348}{doi:10.1016/j.orl.2025.107348}. Theorem numbering follows the \href{https://optimization-online.org/wp-content/uploads/2024/06/sequential_batch_testing.pdf}{2024 preprint}.
+\end{thebibliography}
+\end{document}

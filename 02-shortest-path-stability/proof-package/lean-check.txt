@@ -1,0 +1,31 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+ShortestPath/GroupCost.lean
+'GroupedShortestPath.minimum_pathGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupedShortestPath.symmetricGroupCost' depends on axioms: [propext, Quot.sound]
+'GroupedShortestPath.singleSharedArc_increment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupedShortestPath.sharedEndpoint_correction' depends on axioms: [propext, Quot.sound]
+'GroupedShortestPath.atFullRadius_pathGap_lt_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+ShortestPath/ForwardDetour.lean
+'ShortestPath.ForwardDetour.telescoping' depends on axioms: [propext, Quot.sound]
+'ShortestPath.ForwardDetour.missing_reference_arc_forces_forward' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ShortestPath.ForwardDetour.strict_competitor_has_strict_detour' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ShortestPath.ForwardDetour.weak_competitor_has_weak_detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShortestPath.ForwardDetour.splice_preserves_gap' depends on axioms: [propext, Quot.sound]
+
+ShortestPath/MaxCut.lean
+'GroupedShortestPath.has_tie_or_beat_iff_has_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupedShortestPath.beats_iff_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupedShortestPath.scaledGap_of_padding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupedShortestPath.positiveScale_weak_iff' depends on axioms: [propext, Quot.sound]
+'GroupedShortestPath.positiveScale_strict_iff' depends on axioms: [propext, Quot.sound]
+
+ShortestPath/FrontierCut.lean
+'ShortestPath.FrontierCut.two_tail_group_crosses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShortestPath.FrontierCut.active_size_eq_cut_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShortestPath.FrontierCut.frontier_bound_iff_cutwidth_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

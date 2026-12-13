@@ -1,0 +1,8 @@
+n=2..12: 270 partitions, 2375 comparisons with partition DP
+n-1 exact increments: 270
+first batch replays: 2375
+internal states: {'certified singleton': 5267, 'largest tail': 12, 'last batch': 3169, 'one missing': 974, 'tail search': 5240}
+n=256, k=4, scaled gap=2701275, largest tail=8
+n=1024, k=6, scaled gap=9157156271555, largest tail=12
+n=4096, k=8, scaled gap=3792260292553489828099, largest tail=16
+Verified in 0.488 s.

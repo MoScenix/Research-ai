@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\title{The Round--Cost Tradeoff for Stochastic Read-Once DNF Evaluation}
+\author{Anonymous manuscript}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study zero-error evaluation of a read-once DNF on independent fair bits. A testing round chooses a batch of variables, pays for every query in the batch, and then receives all its answers. For every fixed number of rounds $r\ge2$, the worst-case ratio of optimal $r$-round expected cost to optimal fully adaptive expected cost on $n$ variables is $\Theta_r(n^{1/r}(\log n)^{1-1/r})$. An instance-sensitive prefix algorithm gives the upper bound. For the lower bound, a change of measure on truncated transcripts controls when an algorithm can find a true term in a layered DNF. We show that an optimal batch can preserve the ordering of term widths among the unqueried parts. This gives a subexponential exact algorithm for arbitrary round budgets and a polynomial-time exact algorithm for two rounds. A constant cost ratio requires $\Omega(\log n)$ rounds and is achieved with $O(\log n(1+\log^*\log n))$ rounds.
+\end{abstract}
+
+\section{Introduction}
+A read-once DNF is an OR of ANDs on disjoint sets of bits. It can represent a system with several parallel routes, each of which works only when all its components work. A sequential evaluator can abandon a route when it sees its first failed component. With synchronous tests, the evaluator commits to several probes before seeing any answers. The number of feedback opportunities then constrains how much probing can be avoided.
+
+We consider independent fair bits, unit query costs, and correctness on every assignment. A round is charged in full even if some answers alone determine the value. Write $\OPT_r(f)$ for the minimum expected cost with at most $r$ rounds and $\OPT_{\rm seq}(f)$ for the minimum with feedback after every query. The variables counted in $n$ are exactly those appearing in the formula. Define
+\[
+ G_r(n)=\max_{f:\,|\operatorname{vars}(f)|=n}
+       \frac{\OPT_r(f)}{\OPT_{\rm seq}(f)},
+ \qquad F_r(n)=n^{1/r}(\log n)^{1-1/r}.
+\]
+\begin{theorem}[Round--cost tradeoff]\label{thm:gap}
+For every fixed integer $r\ge2$, $G_r(n)=\Theta_r(F_r(n))$ as $n$ tends to infinity. In particular the two-round gap is $\Theta(\sqrt{n\log n})$. There are absolute constants $c,C>0$ such that for all sufficiently large $n$ and $2\le r\le c\log n/\log\log n$,
+\[
+  \frac{F_r(n)}{C r^2}\le G_r(n)\le C F_r(n).
+\]
+The upper bound holds for all $r\ge2$ and $n\ge2$.
+\end{theorem}
+
+The upper bound rounds a width-ordered search into geometrically growing prefixes. The lower-bound family starts with cheap opportunities to find a true term and ends with a large layer of interchangeable terms. Before a layer's critical round, it is unlikely that the algorithm touches any term affected by a whole-term coupling. In the critical round, controlling the likelihood ratios of the fresh projections gives a sharper estimate than resampling full terms. An event-sensitive form of this estimate lets us sum the budget overruns across rounds.
+
+\begin{theorem}[Optimal batches]\label{thm:alg}
+Sort the live terms by their current widths $w_1\le\dots\le w_m$. With any positive round budget an optimal next batch can be chosen to leave $c_1\le\dots\le c_m$ bits unqueried, with $0\le c_i\le w_i$. In particular, the terms queried in full form a prefix. The optimal cost and a representation of an optimal policy can be computed in $2^{O(\sqrt n)}$ time for any round budget up to $n$, and in polynomial time for two rounds.
+\end{theorem}
+
+\paragraph{Related work.}
+Boros and \"Unl\"uyurt give optimal adaptive testing algorithms for double-regular systems~\cite{BU99}. Hellerstein, Kletenik, Liu, and Witter study stochastic Boolean function evaluation when a nonadaptive strategy fixes a variable permutation and terminates as soon as the queried prefix certifies the answer. Their Theorems~2.1 and~2.2 give a $\Theta(\log n)$ gap for the same distribution and formula class~\cite{HKLW22}. Their upper bound also gives the order of our upper bound by grouping the permutation into geometric batches. Our direct algorithm bounds the cost in terms of the expected first-true rank.
+
+Agarwal, Assadi, and Khanna study limited adaptivity for stochastic submodular cover with permutations inside rounds and early termination~\cite{AAK19}. Ghuge, Gupta, and Nagarajan also consider set-based rounds~\cite[Appendix A]{GGN21}. Their approximation guarantees for that model include a coverage failure parameter. Their probability-one lower example uses nonuniform item costs. Agnetis, Hermans, Leus, and Rostami impose a hard deadline in a parallel testing model with a per-round capacity~\cite[Sections 1--3]{AHLR22}. With unrestricted capacity, their series-system problem is the single-term AND case. Tan, Xu, and Nagarajan charge a setup fee for each invoked batch~\cite{TXN25}. That objective combines work and the realized number of rounds. Here the round limit applies on each assignment.
+
+\section{Model and upper bound}
+Write $f=\bigvee_{i=1}^m T_i$ with nonempty terms, and let $w_i$ be the number of bits of term $T_i$. A term is \emph{live} at a transcript if it has no observed zero. A transcript determines the value exactly when there is a fully observed true term or every term has an observed zero. In the absence of a fully observed true term, setting all unseen bits to zero gives a false completion. If a live term remains, setting its unseen bits to one yields a true completion.
+
+It suffices to analyze deterministic strategies with no repeated queries. Every input is correct with probability one under a randomized zero-error strategy, so by finiteness almost every seed is correct on all assignments. Expected cost is an average over these seeds. Repeated queries can be answered from the transcript. We pad stopped executions with empty rounds when discussing transcript length.
+
+\begin{lemma}[Last batch]\label{lem:last}
+At a transcript with undetermined value, a final batch is sufficient if and only if it contains every unseen bit of every live term.
+\end{lemma}
+\begin{proof}
+Querying those bits resolves all live terms. Conversely, take a live term with an omitted bit. Make it true and every other term false, consistently with the transcript. Any other live term has an unseen bit because there is no fully observed true term. Flipping the omitted bit reverses the formula value while preserving the transcript and all answers in the fixed final batch.
+\end{proof}
+
+Sort terms by nondecreasing width. Let $I$ be the index of the first true term, with $I=m$ if all terms are false, and put $R=\E I$. Then $R$ is the optimal expected number of whole-term probes when each probe reveals a term's truth value at unit cost. Until the first success this oracle sees only false terms, so an adjacent interchange puts the higher success probability first. The oracle can simulate a bit strategy by probing a term upon first touch and sampling its bits conditional on its revealed truth value. This reproduces the distribution of the bit strategy using at most one oracle call per bit query. Its terminal certificate implies that a probed term is true or that every term has been probed and found false. Thus $R\le\OPT_{\rm seq}(f)$. Sequentially inspecting width-ordered terms until their first zero costs at most $2R$ in expectation, since a newly reached term costs at most $2$ in expectation.
+
+\begin{lemma}[Instance-sensitive upper bound]\label{lem:upper}
+Let $L=\min\{n,\ceil{2\log_2(n+1)}\}$. For every integer $r\ge1$, an explicit $r$-round policy has expected cost $O(\min\{n,n^{1/r}(LR)^{1-1/r}\})$, with an absolute implied constant.
+\end{lemma}
+\begin{proof}
+Query everything in one batch if $LR\ge n$ or $r=1$. Otherwise set $a=(n/(LR))^{1/r}$. In early round $j\in\{1,\dots,r-1\}$ enlarge the explored prefix to $\min\{m,\ceil{Ra^j}\}$, querying $\min\{w_i,L\}$ bits of each newly included term $i$. Stop if certified. In the last round use Lemma~\ref{lem:last}.
+
+Call it exceptional if some term wider than $L$ has all ones on its first $L$ bits. If $L=n$ this event is empty. Otherwise its probability is at most $n2^{-L}$, and its expected cost contribution is at most $1$. On the complementary event a prefix containing the first $I$ terms determines the answer. A run that stops in the first early round costs at most $L(Ra+1)$. If it stops in a later early round $j$, then $I>\ceil{Ra^{j-1}}$ and its cost is at most $L(aI+1)$. A run reaching the last round satisfies $n=LRa^r<LaI$. The cost on the good event is therefore at most $LaR+LaI+L$. Taking expectations proves the claim.
+\end{proof}
+Putting $A=\OPT_{\rm seq}(f)$ and using $R\le A$ bounds the ratio by $O((n/A)^{1/r}L^{1-1/r})$, which implies the asserted upper bound.
+
+\section{Lower bound}
+\subsection{The layered formula}
+Fix $r\ge2$ and choose an integer $k$ with $K=2^k\ge256rk$. Use disjoint variables for all terms.
+\begin{itemize}
+\item Layer $0$ consists of $k$ singletons. Its all-false probability is $1/K$.
+\item For $1\le j\le r-1$, set
+\[
+ w_j=jk+\ceil{\tfrac12\log_2((r-1)/j)},\qquad q_j=2^{-w_j}.
+\]
+For $1\le j\le r-2$, use the minimum number $m_j$ of width-$w_j$ terms such that $(1-q_j)^{m_j}\le1/K$.
+\item Layer $r-1$ has $M=K^r$ terms of width $w_{r-1}=(r-1)k$.
+\end{itemize}
+For $j\ge1$ the width satisfies $jk\le w_j\le 2jk$, since $k\ge\log_2 r$. In particular
+\begin{equation}\label{eq:widths}
+ \tfrac12 K^{-j}\sqrt{j/(r-1)}\le q_j\le K^{-j}\sqrt{j/(r-1)} .
+\end{equation}
+The number $n_k$ of bits is $\Theta(rkK^r)$ with absolute constants. The last layer contributes $(r-1)kK^r$. A middle layer has $m_j\le 1+q_j^{-1}\log K$, so its number of bits is at most $2jk+4k\log K\,\sqrt{j(r-1)} K^j$. Summing over $j\le r-2$ gives $O(r^2k+rk^2K^{r-2})$ bits, which fits the bound.
+
+For $j\ge0$, let $E_j$ be the event that all terms in layers $0$ through $j$ are false, and let $D_j$ be the law conditional on $E_j$. Set $E_{-1}$ to the whole space and $D_{-1}$ to the original law. All terms are independent under each $D_j$. By minimality of $m_j$, the all-false probability of middle layer $j$ is between $(1-q_j)/K$ and $1/K$. Thus for $-1\le j\le r-2$,
+\begin{equation}\label{eq:mass}
+ \tfrac12 K^{-(j+1)}\le\Prb(E_j)\le K^{-(j+1)} .
+\end{equation}
+The lower bound uses $\prod_{i=1}^j(1-q_i)\ge1-\sum_{i=1}^j K^{-i}\ge1/2$. A sequential strategy tests the layers in order, testing each term only until its first zero or until it succeeds. Layer $0$ contributes at most $2$ in expectation. Layer $j\ge1$ is reached with probability at most $K^{-j}$, and then the expected number of tested terms is at most $q_j^{-1}$. Each costs at most $2$ in expectation. By~\eqref{eq:widths} the total expected cost is at most
+\[
+ 2+4\sum_{j=1}^{r-1}\sqrt{(r-1)/j}=O(r).
+\]
+
+\subsection{Early budget overruns}
+Suppose a deterministic correct algorithm has expected cost $C<\gamma Kk$, where $\varepsilon=1/256$ and $\gamma=\varepsilon/256$. Consider the truncated process that stops before executing the first early batch exceeding its cap $b_t=\floor{\varepsilon K^t k}$, $1\le t\le r-1$. Let $A_t$ be the event that this first overrun occurs at round $t$. Its indicator is determined by the transcript through round $t-1$. The transcript includes query sets, answers, and whether the algorithm stopped. When a batch is truncated the process records this fact and receives no answers.
+
+Write $p_t=\Prb_{D_{t-2}}(A_t)$. The original algorithm pays more than $b_t$ on $A_t$ because it follows the truncated process up to round $t$. The events $A_t\cap E_{t-2}$ are mutually exclusive under the original law. Since $b_t\ge\varepsilon K^tk/2$, \eqref{eq:mass} yields
+\begin{equation}\label{eq:charge}
+ \sum_{t<r}p_t\le \frac{4C}{\varepsilon Kk}.
+\end{equation}
+We transfer this aggregate probability to $D_{r-2}$, the law in which only the final layer can contain a true term.
+
+\paragraph{One projected observation.}
+For a width-$w$ term of success probability $q=2^{-w}$, let $P$ be the uniform law of any $s$ bits, and $Q$ the law of those bits conditional on the term being false. For $y\in\{0,1\}^s$ the likelihood ratio is
+\[
+ \frac{Q(y)}{P(y)}=\frac{1-q2^s\mathbf 1\{y=1^s\}}{1-q}.
+\]
+Therefore $\chi^2(Q\Vert P)=q^2(2^s-1)/(1-q)^2\le4qs/w$. The inequality uses $2^s-1\le(s/w)(2^w-1)$ and $q\le1/2$. For independent observations the quantities $1+\chi^2$ multiply, by the second moment of the product likelihood ratio.
+
+\begin{lemma}[Transfer of an overrun event]\label{lem:transfer}
+For $t\ge2$ and $j=t-1$, let $H_j=\exp(4q_jb_j/w_j)-1$. Then
+\[
+ \Prb_{D_{r-2}}(A_t)\le p_t+\sqrt{p_t H_j}+
+    K^{-j}\sum_{i<j}b_i+K^{-j-1}b_j .
+\]
+\end{lemma}
+\begin{proof}
+Let $P$ and $Q$ be the laws of the first $j$ rounds of the truncated transcript under $D_{j-1}$ and $D_{r-2}$, respectively. Define an intermediate transcript law $U$. Generate its first $j-1$ rounds exactly as under $P$. Given their history, the last planned batch is fixed. In that batch use the conditional-false projections for each newly touched term in layer $j$, and retain the $P$ conditional law for the other answers. Derive stop flags from the resulting answers with the same decision rule. If the batch is truncated, it has no projections to change.
+
+The history only constrains bits already seen. For every fixed preceding history, the newly touched terms are independent of the other answers and have their respective product laws. The conditional $\chi^2$ divergence of the last record under $U$ versus $P$ is at most $H_j$ by the one-term formula and the batch cap. Since both laws have the same distribution of the preceding history, averaging gives $\chi^2(U\Vert P)\le H_j$. Writing the difference in event probabilities as the expectation under $P$ of the centered likelihood ratio times $\mathbf 1_{A_t}$, Cauchy--Schwarz gives $U(A_t)\le p_t+\sqrt{p_tH_j}$.
+
+To compare $U$ to $Q$, couple their common layers identically. In rounds before $j$, defer sampling a differing term in layers $j,\dots,r-2$ until its first touch. On a shared history, draw its unconditional assignment on the $U$ side. Reuse it on the $Q$ side if it is false, and otherwise give $Q$ an independent conditional-false assignment and flag failure. Each new pair has the required marginals. Its conditional failure probability, given the joint past, is at most $K^{-j}$. The untouched terms remain fresh because all past selection and failure decisions are functions of previously sampled assignments. On a history with no failure, previously touched terms agree in full.
+
+In round $j$, newly touched terms of layer $j$ have the same conditional-false projections in both laws and can share them. For later layers use the replacement coupling just described, with conditional failure probability at most $K^{-j-1}$ per fresh term. After a failure each side can continue with its own assigned values and fresh samples. The probability of any failure is at most $K^{-j}\sum_{i<j}b_i+K^{-j-1}b_j$. It bounds the total variation distance of the two transcripts and hence the additional probability of $A_t$.
+\end{proof}
+
+By~\eqref{eq:widths}, $4q_jb_j/w_j\le4\varepsilon/\sqrt{j(r-1)}\le1/4$. Hence
+\[
+ H_j\le\frac{8\varepsilon}{\sqrt{j(r-1)}},
+ \qquad \sum_{j=1}^{r-2}H_j\le16\varepsilon .
+\]
+The coupling error in Lemma~\ref{lem:transfer} is at most $3\varepsilon k/K$ by geometric summation. Also $A_1$ depends only on the empty transcript and has the same probability in every law. Sum the lemma and apply Cauchy--Schwarz to the square-root terms. By~\eqref{eq:charge} and the value of $\gamma$,
+\begin{equation}\label{eq:overruns}
+ \Prb_{D_{r-2}}\!\left(\bigcup_{t<r}A_t\right)
+ \le \frac{4\gamma}{\varepsilon}+8\sqrt{\gamma}
+      +\frac{3\varepsilon rk}{K}
+ <\tfrac18 .
+\end{equation}
+
+\subsection{The final batch}
+Only a term in the final layer can yield a true certificate under $D_{r-2}$. Before the $(r-1)$st round, each newly touched final-layer term is independently true with probability $q_{r-1}$. Thus the probability of ever touching a true final-layer term in those rounds is at most $q_{r-1}\sum_{i<r-1}b_i$. In round $r-1$, a newly touched term can become a certificate only if the batch tests all its bits. There are at most $b_{r-1}/w_{r-1}$ such terms. Each is fresh, since the batch is determined before any of its answers. The probability of seeing a true certificate in the first $r-1$ rounds of the truncated process is therefore at most
+\[
+ q_{r-1}\left(\sum_{i<r-1}b_i+\frac{b_{r-1}}{w_{r-1}}\right)
+ \le \frac{\varepsilon k}{K-1}+\frac{\varepsilon}{r-1}
+ <\tfrac18 .
+\]
+Combined with~\eqref{eq:overruns}, this gives conditional probability at least $1/2$ that the original algorithm incurs no overrun and has no true certificate in its first $r-1$ rounds. Its early queries total at most $2\varepsilon K^{r-1}k\le M/2$ on that event, so at least $M/2$ final-layer terms are untouched. The value is still undetermined. Lemma~\ref{lem:last} forces all bits of these terms into the same last batch. Under the original law this implies
+\[
+ C\ge\Prb(E_{r-2})\cdot\tfrac12\cdot \frac{M w_{r-1}}2
+   \ge\frac{(r-1)Kk}{8}.
+\]
+This contradicts $C<\gamma Kk$. The lower bound on the expected cost is consequently $\Omega(Kk)$ with an absolute constant.
+
+\subsection{Extension to every input size}
+Take the largest $k$ with $K\ge256rk$ and $n_k\le n$. These inequalities admit such a $k$ in the range claimed in Theorem~\ref{thm:gap}. Indeed, $k_0=\ceil{2\log_2(256r)}$ satisfies $2^{k_0}\ge256rk_0$ and $\log n_{k_0}=O(r\log(r+1))$ with an absolute constant.
+
+If $d=n-n_k>0$, append an independent $d$-bit AND $H$. A sequential algorithm evaluates the original formula first and then $H$ if needed, adding at most $2$ in expectation. On any fixed assignment with $H=0$, an $r$-round policy on the augmented formula induces a policy on the original formula by simulating queries to the known bits of $H$. It is correct for every assignment of the original variables. Averaging over $H=0$, an event of probability at least $1/2$, preserves at least half of the lower bound on query cost.
+
+The chosen $k$ has $n<n_{k+1}=O(r(k+1)(2K)^r)$, as $2^{k+1}\ge256r(k+1)$. Consequently $\log n=O(rk)$ and $n^{1/r}=O(K(rk)^{1/r})$, both with absolute constants. Thus $F_r(n)=O(rkK)$ and the ratio is $\Omega(Kk/r)=\Omega(F_r(n)/r^2)$. This completes the proof of Theorem~\ref{thm:gap}.
+
+\section{Structure and computation of optimal policies}
+After an undetermined transcript, discard every falsified term and remove the observed ones from the remaining terms. Conditional on this transcript the unseen variables are still independent and fair. A batch may omit bits in discarded terms, whose answers can be simulated as private randomness. The residual problem is thus a new instance of the same model.
+
+\subsection{The exchange argument}
+Let $T_x$ be an independent fair AND of width $x$, with $T_0$ the constant true term. Fix $h\ge1$ and a formula $G$, and write $\alpha_x=\OPT_h(G\vee T_x)$ and $\beta=\OPT_h(G)$. For $d\ge c\ge0$, reveal $d-c$ fixed bits of $T_d$ for free. For each assignment to these bits, any original strategy can be simulated with the same round limit by supplying the known answers. The residual formula is $G\vee T_c$ if the revealed bits are all ones, and $G$ otherwise. In the latter case the other bits of $T_d$ can also be fixed and simulated without affecting the input law of $G$. Therefore
+\begin{equation}\label{eq:restriction}
+ \alpha_d\ge 2^{c-d}\alpha_c+(1-2^{c-d})\beta,
+ \qquad
+ 2^d(\alpha_d-\beta)\ge2^c(\alpha_c-\beta).
+\end{equation}
+
+Consider an optimal batch with at least two remaining rounds. Suppose adjacent terms of current widths $a\le b$ would retain $d>c$ bits, respectively, provided they survive the batch. Exchange these residual widths, leaving $c$ bits in the smaller term and $d$ in the larger one. The exchange is feasible because $0\le c<d\le a\le b$ and preserves the batch cost.
+
+Condition on the batch answers of other terms and let $G$ be their residual formula. If these answers certify a true term, both continuations have cost zero. Otherwise take $\alpha_x,\beta$ as above for the remaining round budget. The probability that the width-$d$ residual term survives changes from $u=2^{d-a}$ to $u'=2^{d-b}$. The probability for width $c$ changes from $v=2^{c-b}$ to $v'=2^{c-a}$. These survival events are independent, and $uv=u'v'$. When both survive the continuation problem is the same for either allocation, including the case $c=0$ where survival certifies a true term. It follows that the difference in continuation costs, original minus exchanged, is
+\begin{align*}
+ &(u-u')(\alpha_d-\beta)+(v-v')(\alpha_c-\beta)\\
+ &\qquad=(2^{-a}-2^{-b})
+    \big(2^d(\alpha_d-\beta)-2^c(\alpha_c-\beta)\big)\ge0
+\end{align*}
+by~\eqref{eq:restriction}. Repeated adjacent exchanges remove all inversions and preserve optimality. In the final round Lemma~\ref{lem:last} requires $c_i=0$ for every live term.
+
+\subsection{Exact optimization for arbitrary round budgets}
+A residual formula up to relabeling is an integer partition of at most $n$, represented by its sorted positive widths. For a fixed state, the exchange argument also bounds the number of relevant actions by the number of partitions of at most $n$. Choose the sorted positive part of $(c_1,\dots,c_m)$ and pad on the left by zeros to length $m$. Discard candidates with $c_i>w_i$. The action costs $\sum_i(w_i-c_i)$.
+
+A term survives its queries with probability $\rho_i=2^{c_i-w_i}$, independently of other terms. The continuation cost is zero if a term with $c_i=0$ survives. The probability that none of them survives is $\prod_{i:c_i=0}(1-\rho_i)$. For each $d>0$, compute the distribution of the number of width-$d$ survivors using the coefficients of
+\[
+ \prod_{i:c_i=d}(1-\rho_i+\rho_i z).
+\]
+Polynomial multiplication takes polynomial time in $n$. Iterate over the possible count vectors, with probabilities given by independence across widths. These vectors describe distinct residual partitions of at most $n$, and the empty one has value zero. This evaluates the action's expected continuation from the previous budget level of the table. Initialize one-round values by Lemma~\ref{lem:last}. Store a minimizing action at each table entry and apply it to the labeled terms in width order to implement the policy.
+
+The number of partitions of at most $n$ is $2^{O(\sqrt n)}$. For example, the generating function bound at $x=e^{-1/\sqrt n}$ gives
+\[
+ \sum_{s\le n} p(s)\le x^{-n}\prod_{\ell\ge1}(1-x^\ell)^{-1}
+ \le \exp\!\left(\sqrt n\left(1+\sum_{\ell\ge1}\ell^{-2}\right)\right),
+\]
+where $p(s)$ counts partitions of $s$. States, actions, and outcomes each have this bound and can be enumerated in polynomial time per candidate. Arithmetic uses dyadic rationals of $O(n+\log n)$ bits. In a weighted continuation, the transition probability denominator divides $2$ raised to the total number of queried bits, and the continuation value denominator divides $2$ raised to the number of variables in the successor. Their exponents sum to at most $n$. Budget levels above $n$ are unnecessary because repeated and empty queries can be omitted. The table construction gives the claimed time bound for arbitrary budgets.
+
+\subsection{Exact optimization for two rounds}
+For two rounds, sort the widths as $w_1\le\dots\le w_m$. Let $p$ be the number of terms queried in full in round one and put $D_p=\prod_{i\le p}(1-2^{-w_i})$. On failure of that prefix, suffix term $i>p$ is live with probability $2^{-s_i}$ if $s_i$ of its bits were queried. Lemma~\ref{lem:last} gives $w_i-s_i$ as its final cost when live. Thus
+\begin{equation}\label{eq:opt-two}
+ \OPT_2(f)=\min_{0\le p\le m}\left\{
+ \sum_{i\le p}w_i+\sum_{i>p}
+         \min_{0\le s<w_i}\big[s+D_p(w_i-s)2^{-s}\big]\right\}.
+\end{equation}
+The empty first batch is allowed when it is equivalent to using one round. Scanning all choices in~\eqref{eq:opt-two} after sorting uses $O(mn)$ arithmetic operations. The quantities are dyadic, with numerator and denominator bit lengths $O(n+\log n)$. A minimizing choice specifies the first batch. The live terms then specify the last batch. This proves Theorem~\ref{thm:alg}.
+
+\paragraph{Faster evaluation.}
+The marginal cost of increasing a suffix depth from $s-1$ to $s$ is $1-D_p(w_i-s+2)2^{-s}$, which increases with $s$. Choose the smallest minimizing depth. At $p=0$ initialize it by scanning the negative marginals from $s=1$, using $O(\log(w_i+1))$ steps. It decreases as $D_p$ decreases. An indexed heap on the active terms with positive depths, using keys $2^{s_i}/(w_i-s_i+2)$, gives the updates. When a term joins the prefix, remove its suffix contribution and update $D_p$. Repeatedly decrease the largest-key active term's depth while its key is at least $D_p$, updating the heap and the sums $\sum_{i>p}s_i$ and $\sum_{i>p}(w_i-s_i)2^{-s_i}$. The marginal condition gives the smallest minimizing depths after these updates. Maintaining the prefix width sum then evaluates~\eqref{eq:opt-two} from the width list in $O(m\log(1+n/m)\log(m+1))$ arithmetic operations, including sorting, since $\sum_i\log(w_i+1)\le m\log(1+n/m)$. Explicit variable labels may add $O(n)$ time to read or output. Comparisons use $O(n+\log n)$ bits.
+
+\section{Rounds for a constant-factor guarantee}
+We give a logarithmic lower bound on the round budget for obtaining a constant cost ratio, using a family with a different distribution of term widths.
+
+\begin{theorem}[Necessary rounds]\label{thm:log-lower}
+If $G_r(n)$ is bounded by a constant along any sequence $n\to\infty$, then $r=\Omega(\log n)$ along that sequence.
+\end{theorem}
+\begin{proof}
+For $1\le j\le d$ use the minimum number $m_j$ of width-$j$ terms such that the whole layer is false with probability at most $1/2$. Each layer fails with probability in $[(1-2^{-j})/2,1/2]$, and $m_j=\Theta(2^j)$. The number $m$ of terms is $\Theta(2^d)$ and the variable count is $\Theta(d2^d)$. Let $P_s$ be the probability that the first $s$ terms in width order are all false. For a prefix ending in layer $j$, its probability is bounded between those of failure through layers $j$ and $j-1$. Both are $\Theta(2^{-j})$, since $\prod_{\ell\ge1}(1-2^{-\ell})>0$. Also $s+1=\Theta(2^j)$ there. Thus $P_s=\Theta(1/(s+1))$ for $0\le s\le m$, and the sequential bit cost is at most $2\sum_{s=0}^{m-1}P_s=O(\log(m+1))$.
+
+Relax the $r$-round bit problem to unit-cost oracle calls that reveal the truth of a whole term. The simulation from the upper bound works in batches by calling the oracle on all newly touched terms simultaneously, then sampling each term conditional on its answer. Thus the bit optimum is at least the oracle optimum. We can fix the oracle's random seed as before and stop as soon as any oracle answer is true. With only false answers the oracle visits a fixed sequence of batches with cumulative sizes $0=s_0\le s_1\le\cdots\le s_r=m$. The probability of reaching batch $t$ is at least $P_{s_{t-1}}$, since ordering the independent terms by success probability minimizes the failure probability for a set of a given size. Its expected cost is therefore at least a positive constant times
+\[
+ \sum_{t=1}^r\frac{s_t-s_{t-1}}{s_{t-1}+1}
+ \ \ge\ r\big((m+1)^{1/r}-1\big).
+\]
+The inequality is the arithmetic--geometric mean inequality applied to $(s_t+1)/(s_{t-1}+1)$. Dividing by the sequential cost gives a ratio $\Omega((e^y-1)/y)$ with $y=\log(m+1)/r$. This diverges as $y\to\infty$.
+
+For other $n$, choose the largest family size not exceeding $n$ and pad by an independent extra AND as in the previous lower bound. Consecutive sizes differ by a bounded factor, so the resulting $\log(m+1)$ is $\Theta(\log n)$. The padding preserves a constant fraction of the lower bound on the ratio.
+\end{proof}
+
+For comparison, a constant ratio is achievable using a number of rounds within a factor $O(1+\log^*\log n)$ of the lower bound. Here $\log^*$ uses base $2$.
+
+\begin{theorem}[Sufficient rounds]\label{thm:large-r}
+There is a zero-error policy with at most $O(\log(n+1)(1+\log^*\log(n+2)))$ rounds and expected cost at most $18\OPT_{\rm seq}(f)$.
+\end{theorem}
+\begin{proof}
+Divide the width-ordered list into consecutive blocks of sizes $1,2,4,\dots$, truncating the last block. Process a block until a true term is found or all its terms are eliminated. In the first batch of the block test each term to depth $\min\{8,w_i,L\}$, where $L$ is from Lemma~\ref{lem:upper}. In successive rounds, advance each surviving term's depth cap from $d$ to $2^{d/2}$, stopping at $w_i$ or $L$. If a term wider than $L$ reaches depth $L$ without a zero and the formula remains undetermined, query all remaining variables in one more batch and finish.
+
+The untruncated sequence $d_0=8$, $d_{j+1}=2^{d_j/2}$ satisfies $d_{j+2}\ge2^{d_j}$ and $d_j\ge8+2j$. A block takes $O(1+\log^* L)$ rounds. Conditional on being reached, each term within it contributes at most
+\[
+ 8+\sum_{j\ge0}2^{-d_j}d_{j+1}
+   =8+\sum_{j\ge0}2^{-d_j/2}\le8+\tfrac18
+\]
+in expected work, since the block's bits are fresh and each depth increment requires that the previous bits were all one. This remains an upper bound with early termination and truncation.
+
+The last block reached is no later than the block of the first true rank $I$, as that block finds a true term or invokes the full remaining batch. If no term is true the rank is $m$. The number of terms in reached blocks is at most $2I$ on each input. Taking expectations and using $R\le\OPT_{\rm seq}(f)$ bounds the ordinary cost by $(16+\tfrac14)R$. The full remaining batch is charged with probability at most $n2^{-L}$ when there is a term wider than $L$, and is otherwise unnecessary. It contributes at most $1$ to the expected cost.
+\end{proof}
+
+\section{Open questions}
+When the round budget grows with the input size, the two bounds in Theorem~\ref{thm:gap} leave a factor of order $r^2$ in the stated range. The round budget for a constant ratio lies between the scales given above. The exchange principle fixes the order of fully queried terms, but with more than one continuation round the suffix continuation costs can interact. The complexity of exact optimization for three rounds is also open here.
+
+\begin{thebibliography}{9}
+\bibitem{AAK19}
+Arpit Agarwal, Sepehr Assadi, and Sanjeev Khanna.
+\newblock Stochastic submodular cover with limited adaptivity.
+\newblock In \emph{SODA}, pages 323--342, 2019.
+\newblock \href{https://doi.org/10.1137/1.9781611975482.21}{doi:10.1137/1.9781611975482.21}.
+
+\bibitem{AHLR22}
+Alessandro Agnetis, Ben Hermans, Roel Leus, and Salim Rostami.
+\newblock Time-critical testing and search problems.
+\newblock \emph{European Journal of Operational Research}, 296(2):440--452, 2022.
+\newblock \href{https://doi.org/10.1016/j.ejor.2021.03.038}{doi:10.1016/j.ejor.2021.03.038}.
+
+\bibitem{BU99}
+Endre Boros and Tongu\c{c} \"Unl\"uyurt.
+\newblock Diagnosing double regular systems.
+\newblock \emph{Annals of Mathematics and Artificial Intelligence}, 26:171--191, 1999.
+\newblock \href{https://doi.org/10.1023/A:1018958928835}{doi:10.1023/A:1018958928835}.
+
+\bibitem{GGN21}
+Rohan Ghuge, Anupam Gupta, and Viswanath Nagarajan.
+\newblock The power of adaptivity for stochastic submodular cover.
+\newblock In \emph{ICML}, pages 3702--3712, 2021.
+\newblock \href{https://arxiv.org/abs/2106.16115}{Extended version, arXiv:2106.16115}.
+
+\bibitem{HKLW22}
+Lisa Hellerstein, Devorah Kletenik, Naifeng Liu, and R. Teal Witter.
+\newblock Adaptivity gaps for the stochastic Boolean function evaluation problem.
+\newblock \href{https://arxiv.org/abs/2208.03810}{arXiv:2208.03810}, 2022.
+
+\bibitem{TXN25}
+Rayen Tan, Alex Xu, and Viswanath Nagarajan.
+\newblock A general framework for sequential batch-testing.
+\newblock \emph{Operations Research Letters}, 63:107348, 2025.
+\newblock \href{https://doi.org/10.1016/j.orl.2025.107348}{doi:10.1016/j.orl.2025.107348}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,2 @@
+'BatchedReadOnceDNF.prefix_exchange_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.prefix_exchange_nonincrease' depends on axioms: [propext, Classical.choice, Quot.sound]

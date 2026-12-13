@@ -1,0 +1,18 @@
+$ python3 --version
+Python 3.14.6
+exit 0
+
+$ lean --version
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit 0
+
+$ python3 checks/check_observations.py
+Verified 90 cases using exact rational arithmetic.
+exit 0
+
+$ lean -DwarningAsError=true lean/BatchedReadOnceDNF.lean
+'BatchedReadOnceDNF.forces_true_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.forces_false_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.untouched_term_forces_last_batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.dyadic_chord' depends on axioms: [propext, Quot.sound]
+exit 0

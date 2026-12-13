@@ -1,0 +1,61 @@
+query.title	rank	title	DOI
+batched stochastic boolean function evaluation limited adaptivity rounds	1	Adaptivity Gaps for the Stochastic Boolean Function Evaluation Problem	10.1007/978-3-031-18367-6_10
+batched stochastic boolean function evaluation limited adaptivity rounds	2	Stochastic Submodular Cover with Limited Adaptivity	10.1137/1.9781611975482.21
+batched stochastic boolean function evaluation limited adaptivity rounds	3	The Stochastic Boolean Function Evaluation problem for symmetric Boolean functions	10.1016/j.dam.2021.12.001
+batched stochastic boolean function evaluation limited adaptivity rounds	4	Approximation Algorithms for Stochastic Boolean Function Evaluation and Stochastic Submodular Set Cover	10.1137/1.9781611973402.107
+batched stochastic boolean function evaluation limited adaptivity rounds	5	Stochastic Covering and Adaptivity	10.1007/11682462_50
+batched stochastic boolean function evaluation limited adaptivity rounds	6	Batched Stochastic Bandit for Nondegenerate Functions	10.1109/tit.2025.3559092
+batched stochastic boolean function evaluation limited adaptivity rounds	7	Model Evaluation of the Stochastic Boolean Control Networks	10.1109/tac.2021.3106896
+batched stochastic boolean function evaluation limited adaptivity rounds	8	Boolean function analysis meets stochastic optimization: An approximation scheme for stochastic knapsack	10.1137/1.9781611975031.84
+batched stochastic boolean function evaluation limited adaptivity rounds	9	Unifying Decision and Function Queries in Stochastic Boolean Satisfiability	10.1609/aaai.v38i8.28637
+batched stochastic boolean function evaluation limited adaptivity rounds	10	Stability Analysis of Boolean Networks With Stochastic Function Perturbations	10.1109/access.2018.2885951
+batched stochastic boolean function evaluation limited adaptivity rounds	11	Synchronization of Interconnected Boolean Networks With Stochastic Function Perturbations	10.1109/ccta.2019.8920543
+batched stochastic boolean function evaluation limited adaptivity rounds	12	Performance evaluation of the limited availability group model for multirate batched Poisson traffic	10.1016/j.aeue.2026.156619
+batched stochastic boolean function evaluation limited adaptivity rounds	13	Stochastic Boolean Satisfiability	10.1023/a:1017584715408
+batched stochastic boolean function evaluation limited adaptivity rounds	14	Adaptive Sparse Recovery with Limited Adaptivity	10.1137/1.9781611975482.169
+batched stochastic boolean function evaluation limited adaptivity rounds	15	Stochastic Boolean Satisfiability	10.3233/978-1-58603-929-5-887
+parallel testing of series-parallel systems deadline fixed number of batches	1	Parallel, Series, and Series‐Parallel Systems	10.1002/9781118445112.stat04236
+parallel testing of series-parallel systems deadline fixed number of batches	2	Parallel‐Series and Series‐Parallel Systems	10.1002/9780470400531.eorms0641
+parallel testing of series-parallel systems deadline fixed number of batches	3	Parallel, Series, and Series–Parallel Systems	10.1002/9780470061572.eqr341
+parallel testing of series-parallel systems deadline fixed number of batches	4	Redundancy in Two-series-parallel and Two-parallel-series Systems with Independent Components Randomly Chosen from Two Batches	10.1007/s11009-025-10229-8
+parallel testing of series-parallel systems deadline fixed number of batches	5	Testing strategies for parallel-series standby systems	10.1109/ieem.2007.4419269
+parallel testing of series-parallel systems deadline fixed number of batches	6	Correction to: Redundancy in Two-series-parallel and Two-parallel-series Systems with Independent Components Randomly Chosen from Two Batches	10.1007/s11009-025-10238-7
+parallel testing of series-parallel systems deadline fixed number of batches	7	Testing parallel random number generators	10.1016/s0167-8191(02)00163-1
+parallel testing of series-parallel systems deadline fixed number of batches	8	Optimization of Spare Number for Series and Parallel Systems	10.12783/dtetr/sste2016/6471
+parallel testing of series-parallel systems deadline fixed number of batches	9	Sequential Testing of Series-Parallel Systems of Small Depth	10.1007/978-1-4615-4567-5_3
+parallel testing of series-parallel systems deadline fixed number of batches	10	Sequential testing of 3-level deep series-parallel systems	10.1109/ieem.2013.6962515
+parallel testing of series-parallel systems deadline fixed number of batches	11	PARALLEL‐SERIES COMBINATIONS: (NUMBER THREE IN A SERIES)	10.1111/j.1949-8594.1957.tb07921.x
+parallel testing of series-parallel systems deadline fixed number of batches	12	Fixed frequency PWM series-parallel resonant converter	10.1109/ias.1989.96781
+parallel testing of series-parallel systems deadline fixed number of batches	13	Fixed-frequency PWM series-parallel resonant converter	10.1109/28.158822
+parallel testing of series-parallel systems deadline fixed number of batches	14	Optimal allocation of components in parallel–series and series–parallel systems	10.2307/3214014
+parallel testing of series-parallel systems deadline fixed number of batches	15	Optimal Assignment of Components to Parallel-Series and Series-Parallel Systems	10.1287/opre.39.3.407
+read-once DNF stochastic batch testing round adaptivity gap	1	Read-once polynomial identity testing	10.1007/s00037-015-0105-8
+read-once DNF stochastic batch testing round adaptivity gap	2	Testing Read-Once Formula Satisfaction	10.1145/2897184
+read-once DNF stochastic batch testing round adaptivity gap	3	Read-once polynomial identity testing	10.1145/1374376.1374448
+read-once DNF stochastic batch testing round adaptivity gap	4	Testing Monotone Read-Once Functions	10.1007/978-3-642-25011-8_10
+read-once DNF stochastic batch testing round adaptivity gap	5	On the adaptivity gap of stochastic orienteering	10.1007/s10107-015-0927-9
+read-once DNF stochastic batch testing round adaptivity gap	6	On the Adaptivity Gap of Stochastic Orienteering	10.1007/978-3-319-07557-0_10
+read-once DNF stochastic batch testing round adaptivity gap	7	Testing read-once functions over the elementary basis	10.3103/s0278641911040030
+read-once DNF stochastic batch testing round adaptivity gap	8	Isomorphism testing of read-once functions and polynomials	10.1016/j.ic.2022.104921
+read-once DNF stochastic batch testing round adaptivity gap	9	Improved Polynomial Identity Testing for Read-Once Formulas	10.1007/978-3-642-03685-9_52
+read-once DNF stochastic batch testing round adaptivity gap	10	On Learning Read-k-Satisfy-j DNF	10.1137/s0097539794274398
+read-once DNF stochastic batch testing round adaptivity gap	11	Read-Twice DNF Formulas Are Properly Learnable	10.1006/inco.1995.1149
+read-once DNF stochastic batch testing round adaptivity gap	12	Exact learning of read-twice DNF formulas	10.1109/sfcs.1991.185366
+read-once DNF stochastic batch testing round adaptivity gap	13	Testing of Read-Once Functions in Extended Elementary Bases	10.3103/s0278641921030018
+read-once DNF stochastic batch testing round adaptivity gap	14	Exact learning of read- <i>k</i> disjoint DNF and not-so-disjoint DNF	10.1145/130385.130393
+read-once DNF stochastic batch testing round adaptivity gap	15	Stochastic Covering and Adaptivity	10.1007/11682462_50
+online bidding bounded number of bids competitive ratio limited rounds	1	Bidding agents for online auctions with hidden bids	10.1007/s10994-006-0477-8
+online bidding bounded number of bids competitive ratio limited rounds	2	Randomized algorithms for online bounded bidding	10.1016/j.ipl.2010.03.016
+online bidding bounded number of bids competitive ratio limited rounds	3	Competitive bidding in Medicare Advantage: Effect of benchmark changes on plan bids	10.1016/j.jhealeco.2013.09.004
+online bidding bounded number of bids competitive ratio limited rounds	4	An agent-based multi rounds online auction protocol with sealed bids	10.1109/aina.2003.1192869
+online bidding bounded number of bids competitive ratio limited rounds	5	Bidding with limited statistical knowledge in online auctions	10.1145/2627534.2627546
+online bidding bounded number of bids competitive ratio limited rounds	6	Non-Uniform Bids in Bidding Rings	10.2139/ssrn.576782
+online bidding bounded number of bids competitive ratio limited rounds	7	Competitive Bidding	10.4102/sajbm.v1i2.3778
+online bidding bounded number of bids competitive ratio limited rounds	8	competitive bidding	10.1108/eb000927
+online bidding bounded number of bids competitive ratio limited rounds	9	Competitive Bidding	10.2307/3007787
+online bidding bounded number of bids competitive ratio limited rounds	10	Bidding and the Pursuit of Bids	10.1017/cbo9781139024020.007
+online bidding bounded number of bids competitive ratio limited rounds	11	Competitive Bidding	10.2307/3007311
+online bidding bounded number of bids competitive ratio limited rounds	12	Competitive Bidding	10.1007/978-1-349-15579-8_10
+online bidding bounded number of bids competitive ratio limited rounds	13	Competitive bidding	10.1097/00004010-198501020-00006
+online bidding bounded number of bids competitive ratio limited rounds	14	Competitive Bidding	10.4135/9781412950602.n125
+online bidding bounded number of bids competitive ratio limited rounds	15	Competitive Bidding	10.1057/jors.1959.4

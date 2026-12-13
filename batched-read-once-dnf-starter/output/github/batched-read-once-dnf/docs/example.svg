@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="344" viewBox="0 0 1040 344" role="img" aria-labelledby="title desc">
+<title id="title">Expected cost of evaluating the formula with term widths 1, 3 and 4</title>
+<desc id="desc">The two-round policy pays two queries initially, followed by zero, three or six with probabilities one half, one quarter and one quarter. Expected cost is 17/4. From one to eight rounds the optimum drops from 8 to 345/128.</desc>
+<rect width="1040" height="344" rx="14" fill="#f5f8fa"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#152f47">
+<g font-weight="bold" font-size="22"><text x="30" y="41">Two-round policy</text><text x="532" y="41">Optimal expected queries</text></g>
+<path stroke="#d4dfe7" d="M499 28V317"/>
+<g fill="#526a7d" font-size="15">
+<text x="30" y="72">First batch</text><text x="206" y="72">Observed</text><text x="336" y="72">Next cost</text><text x="428" y="72">Prob.</text>
+</g>
+<path stroke="#7693a3" stroke-width="2" fill="none" d="M135 166 H165 V107 H195 M165 166 H195 M165 166 V225 H195"/>
+<rect x="30" y="130" width="108" height="72" rx="9" fill="#193b55"/>
+<g fill="#fff" text-anchor="middle"><text x="84" y="160" font-size="22">x₁ , x₅</text><text x="84" y="184" font-size="15">2 queries</text></g>
+<g font-size="20">
+<text x="207" y="114">1 ,  ∗</text><text x="207" y="173">0 , 0</text><text x="207" y="232">0 , 1</text>
+<text x="435" y="114">½</text><text x="435" y="173">¼</text><text x="435" y="232">¼</text>
+</g>
+<g font-size="18" text-anchor="middle" font-weight="bold">
+<rect x="312" y="87" width="110" height="39" rx="8" fill="#d1eee6"/><text x="367" y="113" fill="#006c60">0 · stop</text>
+<rect x="312" y="146" width="110" height="39" rx="8" fill="#e2eaf1"/><text x="367" y="172">3</text>
+<rect x="312" y="205" width="110" height="39" rx="8" fill="#e2eaf1"/><text x="367" y="231">6</text></g>
+<path stroke="#d4dfe7" d="M30 267H466"/>
+<text font-size="21" x="30" y="308">2 + ¼ × 3 + ¼ × 6 = <tspan font-weight="bold" fill="#006c60">17/4</tspan></text>
+<g stroke="#d4dfe7" stroke-width="1"><path d="M577 83H998M577 139H998M577 195H998M577 251H998"/></g>
+<g fill="#526a7d" font-size="16" text-anchor="end"><text x="562" y="89">8</text><text x="562" y="145">6</text><text x="562" y="201">4</text><text x="562" y="257">2</text></g>
+<path stroke="#ac5c25" stroke-width="2" stroke-dasharray="5 5" d="M577 231.53125H998"/>
+<polyline fill="none" stroke="#007467" stroke-width="3" points="577,83 637,188 697,216 757,226.5 817,228.6875 877,230 937,231.3125 997,231.53125"/>
+<g fill="#007467" stroke="#f5f8fa" stroke-width="2">
+<circle cx="577" cy="83" r="6"/><circle cx="637" cy="188" r="7"/><circle cx="697" cy="216" r="6"/><circle cx="757" cy="226.5" r="6"/><circle cx="817" cy="228.6875" r="6"/><circle cx="877" cy="230" r="6"/><circle cx="937" cy="231.3125" r="6"/><circle cx="997" cy="231.53125" r="6"/></g>
+<text x="650" y="177" font-size="20" font-weight="bold" fill="#006c60">17/4</text>
+<text x="991" y="209" font-size="16" text-anchor="end" fill="#954912">Sequential · 345/128</text>
+<g text-anchor="middle" fill="#526a7d" font-size="16"><text y="277" x="577">1</text><text y="277" x="637">2</text><text y="277" x="697">3</text><text y="277" x="757">4</text><text y="277" x="817">5</text><text y="277" x="877">6</text><text y="277" x="937">7</text><text y="277" x="997">8</text><text x="787" y="314" font-size="17">Round budget</text></g>
+</g></svg>

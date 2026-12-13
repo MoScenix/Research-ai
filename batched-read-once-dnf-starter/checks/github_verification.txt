@@ -1,0 +1,26 @@
+34 approved files, 111 relative links, 735 formulas.
+Extracted TeX expressions parsed in draft mode.
+Testing the extracted ZIP.
+widths = (1, 3, 4)    n = 8
+sequential = 345/128
+rounds    cost    cost / sequential    first depths
+     2      17/4              544/345    (1, 0, 1)
+Demo and argument checks passed.
+Python 3.14.6 Darwin arm64
+observations Verified 90 cases using exact rational arithmetic.
+stopped_transcript Verified in 0.490 s.
+two_round_sweep Verified exact cost and tie-broken batch on 2713 partitions through n=20, 42 equal-width cases, and 200 seeded mixed cases in 0.382 s.
+two_round_frontier Evaluated the prefix formula on 2713 formulas in 0.222 s.
+near_serial Verified in 0.467 s.
+batched_bellman Verified 66 formulas, 187374 partial assignments, and 254 restricted/unrestricted comparisons (through 4 rounds) in 9.360 s.
+residual_partition Verified 66 formulas, 416 exact optima, 2801 action distributions and 9371 adjacent-inversion comparisons in 11.646 s.
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+BatchedReadOnceDNF.lean
+BatchedReadOnceDNFDeadline.lean
+BatchedReadOnceDNFExchange.lean
+BatchedReadOnceDNFLast.lean
+BatchedReadOnceDNFResidualExchange.lean
+BatchedReadOnceDNFWindows.lean
+18 axiom reports match.
+Requested checks passed.
+136ed5b15862ec6fe34b23eefe3e334e6b0ea3b02aed49ffd7040d88f353f568 batched-read-once-dnf-github.zip

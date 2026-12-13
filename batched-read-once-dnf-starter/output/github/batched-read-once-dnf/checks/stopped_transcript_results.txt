@@ -1,0 +1,12 @@
+Python 3.14.6 on Darwin arm64
+cylinder likelihoods: 15882
+fast at exact boundary: 15016
+fixed outside assignments with a touch: 24932
+late term cost bounds: 17345
+partitions: 66
+stopping decisions: 103096
+symbolic KL identities and rational bounds: 2590
+all first answers zero: j=4, P/Q < 2^(-4)
+all first answers zero: j=8, P/Q < 2^(-8)
+all first answers zero: j=12, P/Q < 2^(-12)
+Verified in 0.476 s.

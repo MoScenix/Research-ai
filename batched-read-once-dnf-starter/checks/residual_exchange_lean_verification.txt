@@ -1,0 +1,7 @@
+macOS 27.2.1 (26B131), arm64, zsh, 2026-12-13
+$ '/Users/moscenix/Projects/school/科创/autoresearch/runtime/lean-4.36.0-darwin_aarch64/bin/lean' --version
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+$ '/Users/moscenix/Projects/school/科创/autoresearch/runtime/lean-4.36.0-darwin_aarch64/bin/lean' -DwarningAsError=true lean/BatchedReadOnceDNFResidualExchange.lean
+'BatchedReadOnceDNF.residual_exchange_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.scaled_residual_increment_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BatchedReadOnceDNF.residual_exchange_nonincrease' depends on axioms: [propext, Classical.choice, Quot.sound]

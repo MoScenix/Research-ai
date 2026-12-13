@@ -1,0 +1,18 @@
+Demo and argument checks passed.
+Python 3.14.6 Darwin arm64
+observations Verified 90 cases using exact rational arithmetic.
+stopped_transcript Verified in 0.482 s.
+two_round_sweep Verified exact cost and tie-broken batch on 2713 partitions through n=20, 42 equal-width cases, and 200 seeded mixed cases in 0.377 s.
+two_round_frontier Evaluated the prefix formula on 2713 formulas in 0.218 s.
+near_serial Verified in 0.458 s.
+batched_bellman Verified 66 formulas, 187374 partial assignments, and 254 restricted/unrestricted comparisons (through 4 rounds) in 9.349 s.
+residual_partition Verified 66 formulas, 416 exact optima, 2801 action distributions and 9371 adjacent-inversion comparisons in 11.555 s.
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+BatchedReadOnceDNF.lean
+BatchedReadOnceDNFDeadline.lean
+BatchedReadOnceDNFExchange.lean
+BatchedReadOnceDNFLast.lean
+BatchedReadOnceDNFResidualExchange.lean
+BatchedReadOnceDNFWindows.lean
+18 axiom reports match.
+Requested checks passed.

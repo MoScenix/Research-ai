@@ -1,0 +1,1803 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\definecolor{linkcolor}{RGB}{28,61,111}
+\hypersetup{
+  colorlinks=true,linkcolor=linkcolor,citecolor=linkcolor,urlcolor=linkcolor,
+  pdftitle={Deciding and Measuring Shortest-Path Instability under Shared Multiplicative Perturbations},
+  pdfsubject={Graph algorithms and computational complexity}
+}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\Reg}{\mathcal R}
+\newcommand{\kvar}{k_{\rm var}}
+\newcommand{\kco}{k_{\rm co}}
+\newcommand{\Groups}{\mathcal G}
+\newcommand{\Mixed}{\mathcal M}
+\newcommand{\Weak}{\textup{\textsc{Weak}}}
+\newcommand{\Strict}{\textup{\textsc{Strict}}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+
+\title{\bfseries Deciding and Measuring Shortest-Path Instability\\
+under Shared Multiplicative Perturbations}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.3em}
+
+\begin{abstract}
+Edges in a group share a multiplicative perturbation. Given a nominal
+shortest path, we ask whether a competitor can tie or beat it, and how
+large the worst-case loss can be. For each fixed rational radius
+\(0<r<1\), both stability decisions are in P for groups of at most two
+edges and NP-complete when three-edge groups are allowed.
+For two-edge groups, compression over endpoint pairs takes
+\(\widetilde O((n+m)^{5/2})\) combinatorial time.
+A quadratic-size reduction from 5-Clique matches the exponent
+under the Combinatorial 5-Clique Hypothesis. Using subcubic
+all-pairs distances gives \(\widetilde O((n+m)^{2.49824})\)
+time, or \((n+m)^{2.33177+o(1)}\) on planar digraphs.
+For fixed treewidth the time is \(O(n+m+K^2)\), where \(K\)
+counts the endpoint blocks. The Orthogonal Vectors Conjecture
+makes the quadratic exponent optimal even for unit-weight
+planar subcubic DAGs of treewidth two.
+With two-edge groups, comparing the maximum regret with a positive
+threshold is NP-complete at every fixed \(0<r\le1\), even on
+instances where deciding instability takes linear time. On DAGs we obtain a deterministic
+\(O(\sqrt{\kco+1})\)-factor approximation and rule out
+\(O((\kco+1)^{1/2-\varepsilon})\) factors at interior radii unless P=NP.
+Here \(\kco\) counts groups with a reference edge and an outside edge
+that can occur on the same path. At \(r=1\) the factor is four.
+The NP-hardness and regret approximation lower bounds hold on
+unit-weight planar two-terminal series-parallel DAGs of maximum
+total degree three with a unique nominal shortest path.
+\end{abstract}
+
+\section{Introduction}
+
+Let \(P\) be a route that is shortest under nominal edge weights.
+A stability question asks whether \(P\) remains shortest when the
+weights change within a prescribed uncertainty set. Stability radii
+for combinatorial optimization have been studied by Chakravarti and
+Wagelmans~\cite{chakravarti}. For independent edge intervals,
+a fixed solution is necessarily optimal precisely when it is optimal in
+the scenario that sets its edges high and all other edges low
+\cite[Section~3.1]{kasperski}. A shared multiplier can affect both a
+reference edge and a competing edge, so the minimizing endpoint of
+that multiplier can depend on the competitor.
+
+We give two group-size classifications, one for losing optimality and
+one for evaluating the size of the loss. The first rests on a
+forward-detour lemma and a reduction to ordinary nonnegative shortest
+paths for groups of at most two edges. We compress each rectangle
+of endpoint pairs to the endpoints of its variable edges. A tree
+decomposition gives a linear-size distance representation at each
+rectangle. To encode a 5-clique, each endpoint chooses two labels
+and one detour preserves the fifth. The treewidth-two lower bound
+encodes a Boolean inner product in the
+minimum weight gap for a chosen start and terminal and uses shared
+chains to keep the unit-weight reduction linear in size. The
+three-edge hardness mechanism is closely
+related to the pairwise discounts of Goldberg and McCabe~\cite{goldberg}.
+Yang et al.~\cite{yang} study costs for edges used jointly on a route.
+Chassein and Goerigk~\cite[Theorem~7]{chassein} prove that fixed-path
+regret evaluation is hard for ellipsoidal uncertainty.
+J{\"a}ger and Panasenko~\cite{jager} compute tolerances for the total
+cost change in a specified subset, including formulas for sets of
+size two and three. In the grouped box model studied here, the two
+edges of a group can belong to different routes and can be arbitrarily
+far apart.
+
+The quantitative problem couples distinct detours through their group
+choices. A reduction preserves the value of a maximum cut, and a second
+encodes maximum independent set. The hard instances have fixed
+revised edge weights across all detours, which makes instability
+itself a linear-time decision. The approximation on DAGs relaxes
+the interactions, optimizes the summed detour values, and colors a
+conflict graph. Reachability separates the groups that control
+running time from the groups that can cause a conflict.
+Appendix~\ref{sec:parallelradius} gives strongly polynomial exact
+instability thresholds in \(\widetilde O((n+m)^{11/4})\) time,
+and near-quadratic time at fixed treewidth.
+
+\paragraph{Model.}
+Let \(G=(V,E)\) be a directed graph, let \(c_e>0\) be a rational
+nominal weight for each edge, and let \(\gamma:E\to\Groups\) partition
+the edges into groups. The input includes a simple nominal shortest
+\(s\)-\(t\) path \(P=(p_0=s,\ldots,p_\ell=t)\), where \(s\ne t\),
+and a rational radius \(r\in[0,1]\). A scenario is a vector
+\(\delta\in[-r,r]^{\Groups}\). Edge \(e\) has weight
+\(c_e(1+\delta_{\gamma(e)})\) in that scenario. Write \(c(R)\) and
+\(c_\delta(R)\) for the nominal and perturbed weights of a path \(R\).
+
+In \Weak, the question is whether some scenario has a simple
+\(s\)-\(t\) path \(Q\ne P\) with \(c_\delta(Q)\le c_\delta(P)\).
+In \Strict, the comparison is \(c_\delta(Q)<c_\delta(P)\).
+The complementary questions ask whether \(P\) is uniquely shortest
+in every scenario and whether \(P\) is shortest in every scenario,
+respectively.
+
+The \emph{maximum regret} of the given path is
+\[
+\Reg(P,r)=\max_{\delta\in[-r,r]^{\Groups}}
+\left(c_\delta(P)-\min_{Q\text{ simple }s\text{-}t}c_\delta(Q)\right).
+\]
+The inner minimum can choose \(P\), so the regret is nonnegative.
+\Strict\ decides whether it is positive. The evaluation problem asks
+whether it reaches a given positive rational threshold \(\tau\).
+
+Write \(n=|V|\), \(m=|E|\), and let \(S=(n+m)\log(n+1)\) for
+general directed graphs or \(S=n+m\) for DAGs. One nonnegative
+single-source shortest-path computation takes \(O(S)\) arithmetic
+operations using binary-heap Dijkstra or topological relaxation.
+Let \(k\) be the number of edges of \(P\) whose group also has an edge
+outside \(P\), and let \(k_P\) be the number of distinct groups on \(P\).
+For groups of size at most two, \(k\) equals the number of groups
+meeting both \(P\) and its complement. Write \(\kvar\le k\) for the
+number of mixed groups retained by the two reachability tests of
+Section~\ref{sec:reachability}. On a DAG these tests identify exactly
+the groups whose revised weights can vary with the detour endpoints
+at \(r>0\).
+They split into \(k_s\) start-dependent and \(k_t\) end-dependent
+groups. Write \(\kco\) for the number of mixed groups whose two edges
+can occur on the same simple \(s\)-\(t\) path. For a given
+topological order of the strongly connected components,
+\(w_s,w_t\) count the maximum overlap of the two types of group spans
+defined in Section~\ref{sec:span}.
+
+\begin{theorem}[Group-size dichotomy]\label{thm:dichotomy}
+For each fixed rational \(0<r<1\), \Weak\ and \Strict\ are in
+\(\mathrm P\) when every group has size at most two. Both can be decided
+in \(O((\kvar+1)^2S)\) arithmetic operations, or
+\(O((w_s+1)(w_t+1)S)\) given the component order. On a DAG,
+\(w_s\le k_s\) and \(w_t\le k_t\). With a group-size bound of
+three or larger, both are NP-complete. The hardness holds on simple,
+unit-weight planar two-terminal series-parallel DAGs of maximum
+total degree three with a unique nominal shortest path.
+For \(r=0\) and \(r=1\), both problems are in \(\mathrm P\) for
+arbitrary group sizes. At \(r=1\), both take linear time for groups
+of size at most two.
+\end{theorem}
+
+\begin{theorem}[Running times for two-edge groups]\label{thm:compression}
+Let \(K=\kvar+1\). At any rational \(0<r<1\), both decisions
+take \(O(KS+K^2\sqrt S)\) arithmetic operations, including on
+digraphs with cycles. Given a width-\(w\) tree decomposition
+of the underlying graph with \(O(n)\) bags, the bound is
+\(O((w+1)^3(n+m+K^2))\).
+Using exact subcubic APSP, the general worst-case bound is
+\(\widetilde O((n+m)^{2.49824})\). On planar digraphs it is
+\((n+m)^{2.33177+o(1)}\).
+\end{theorem}
+
+\begin{samepage}
+\begin{theorem}[5-Clique reduction]\label{thm:clique}
+For each fixed rational \(0<r<1\), the integer-threshold version
+of Min-Weight 5-Clique on five parts of size \(u\), with
+polynomially bounded nonnegative integer costs, reduces in
+\(O_r(u^2)\) time to either decision with two-edge groups and
+\(O_r(u^2)\) vertices and edges.
+The target is a simple subcubic DAG with polynomially bounded
+positive integer weights and a unique nominal shortest path.
+Under the Combinatorial 5-Clique Hypothesis, no combinatorial
+algorithm takes \(O((n+m)^{5/2-\varepsilon})\) time for any
+constant \(\varepsilon>0\).
+\end{theorem}
+\end{samepage}
+
+\begin{samepage}
+\begin{theorem}[Conditional quadratic lower bound]\label{thm:ov}
+Assume the Orthogonal Vectors Conjecture. For each fixed rational
+\(0<r<1\) and every constant \(\varepsilon>0\), neither
+\Weak\ nor \Strict\ with groups of size at most two can be decided
+in \(O((n+m)^{2-\varepsilon})\) word-RAM time. The lower bound holds on
+simple unit-weight planar DAGs of maximum total degree three and
+treewidth two with a unique nominal shortest path. A width-two
+decomposition can be supplied by the reduction.
+\end{theorem}
+\end{samepage}
+
+\begin{theorem}[Regret evaluation and approximation]\label{thm:mainregret}
+For each fixed rational \(0<r\le1\), evaluating a positive threshold
+of \(\Reg(P,r)\) is NP-complete with groups of at most two edges and
+is in P with single-edge groups. The hardness has the structural
+restrictions of Theorem~\ref{thm:dichotomy} and holds for \(\kvar=0\).
+On a DAG with two-edge groups, enumeration gives an exact
+\(O(2^{\kco}(n+m))\) arithmetic bound.
+For fixed \(r\), unit-weight instances also admit
+\(2^{o(n+m)}\)-time exact evaluation.
+
+On DAGs with two-edge groups, a deterministic algorithm achieves
+an \(O(\sqrt{\kco+1})\) approximation factor in
+\(O((w_s+1)(w_t+1)(n+m))\)
+arithmetic operations. For every fixed rational \(0<r<1\) and
+\(0<\varepsilon<1/2\), an \(O((\kco+1)^{1/2-\varepsilon})\) approximation
+would imply P=NP, even under the same restrictions and \(\kvar=0\). At
+\(r=1\) there is a deterministic factor-four approximation.
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+Input restriction & \Weak & \Strict\\
+\midrule
+\(r=0\), arbitrary group sizes & \(O(S)\) & Always negative\\
+\(0<r<1\), group size at most two & \(\widetilde O((n+m)^{5/2})\) & \(\widetilde O((n+m)^{5/2})\)\\
+Fixed \(0<r<1\), group bound at least three & NP-complete & NP-complete\\
+\(r=1\), arbitrary group sizes & \(O(n+m)\) & \(O((1+k_P)S)\)\\
+\(r=1\), group size at most two & \(O(n+m)\) & \(O(n+m)\)\\
+\bottomrule
+\end{tabularx}
+\caption{Decision complexity under the promise that \(P\) is nominally
+shortest. Running times count arithmetic operations. The hardness rows
+refer to worst-case input classes.}
+\label{tab:complexity}
+\end{table}
+
+\section{A forward-detour certificate}\label{sec:detours}
+
+For a group \(g\), let \(c_g(R)\) be the sum of nominal weights of the
+edges of \(R\) in \(g\). Given two paths or two path segments with the
+same endpoints, set \(d_g=c_g(Q)-c_g(P)\). The contribution of \(g\) to
+the gap is \((1+\delta_g)d_g\). Since group multipliers vary
+independently, minimizing a gap gives
+\begin{equation}
+ \min_\delta \bigl(c_\delta(Q)-c_\delta(P)\bigr)
+ =\sum_{g\in\Groups} f_r(d_g),\qquad
+ f_r(d)=d-r|d|.
+ \label{eq:group-gap}
+\end{equation}
+A minimizing scenario uses low multipliers on positive \(d_g\) and high
+multipliers on negative \(d_g\). Common edges cancel in \(d_g\).
+The two slopes of \(f_r\) are \(1+r\) and \(1-r\), so \(f_r\) is
+nondecreasing.
+
+For \(i<j\), a \emph{forward detour} from \(p_i\) to \(p_j\) is a simple
+directed path whose internal vertices avoid \(P\) and whose edges
+avoid \(P\). Its gap is measured against \(P[i,j]\), the segment of \(P\)
+from \(p_i\) to \(p_j\).
+
+\begin{lemma}[Forward detours]\label{lem:detour}
+Fix any nonnegative edge weights. For either comparison
+\(\triangleleft\in\{\le,<\}\), there is a simple \(s\)-\(t\) path \(Q\ne P\)
+with \(c(Q)\mathrel{\triangleleft}c(P)\) if and only if there is a forward
+detour \(R\) with \(c(R)\mathrel{\triangleleft}c(P[i,j])\) for some \(i<j\).
+\end{lemma}
+
+\begin{proof}
+Write \(\Phi(i)\) for the weight of the prefix of \(P\) ending at \(p_i\).
+Split \(Q\) at each vertex of \(P\) visited by \(Q\). The contribution of a
+segment \(R\) from \(p_i\) to \(p_j\) is
+\(c(R)-(\Phi(j)-\Phi(i))\). These contributions telescope to
+\(c(Q)-c(P)\), regardless of the order in which \(Q\) visits the
+common vertices. A backward segment has nonnegative contribution,
+since \(\Phi\) is nondecreasing. A segment that is a reference edge has
+contribution zero. All other forward segments are forward detours.
+
+There is at least one forward detour in the decomposition. Since \(Q\)
+is simple and distinct from \(P\), it omits some reference edge
+\(p_a\to p_{a+1}\). Indeed, starting at \(s\) and using every reference
+edge forces a simple path to traverse \(P\) in order. The sequence of
+common-vertex indices starts at \(0\) and ends at \(\ell\), so some
+segment crosses from an index at most \(a\) to an index greater than
+\(a\). Such a segment can be a reference edge only if it is the
+omitted edge. Now a total gap at most zero forces some forward detour
+to have gap at most zero. A negative total gap forces some forward
+detour to have negative gap.
+
+Conversely, splice the detour between the prefix of \(P\) ending at
+\(p_i\) and its suffix starting at \(p_j\). The result is a simple
+competing path, and its gap is exactly the detour gap.
+\end{proof}
+
+Every allowed scenario has nonnegative weights. The lemma therefore
+holds for each scenario individually, including at \(r=1\), and hence
+for the existential scenario quantifier in both decision problems.
+
+\section{The two-edge algorithm}\label{sec:algorithm}
+
+Fix detour endpoints \(p_i,p_j\), with \(i<j\). The candidate graph
+deletes all reference edges and all reference vertices except
+\(p_i,p_j\). Put \(b_g=c_g(P[i,j])\). If a detour uses nominal weight
+\(a_g\) from group \(g\), the group's minimizing contribution is
+\(f_r(a_g-b_g)\). Take
+\(- (1+r)c(P[i,j])=\sum_g f_r(-b_g)\) as the base contribution.
+
+Suppose every group has at most two edges. If \(b_g=0\), the
+increment over the base is \((1-r)a_g\). If \(b_g>0\), at most one
+edge \(e\) of group \(g\) is outside \(P\), and using it gives increment
+\(f_r(c_e-b_g)-f_r(-b_g)\). In both cases the increment is reproduced
+by assigning each candidate edge the weight
+\begin{equation}
+ w_{ij,r}(e)=(1-r)c_e+2r\min\{c_e,b_{\gamma(e)}\}.
+ \label{eq:edgeweight}
+\end{equation}
+These weights are nonnegative. A shortest path in the candidate graph,
+plus the base, gives the minimum detour gap for the pair. Nonnegative
+weights guarantee a simple minimizer whenever the endpoint is reachable.
+The same argument applies to larger groups if every group that meets
+both \(P\) and its complement has at most one edge outside \(P\).
+
+\subsection{Batching endpoints}
+
+Make one split graph by removing the edges of \(P\) and replacing each
+\(p_i\) by an outgoing copy \(p_i^+\) and an incoming copy \(p_i^-\).
+A path from \(p_i^+\) to \(p_j^-\) has no internal vertex on \(P\).
+There are \(k\) marked reference edges whose groups also have an edge
+outside \(P\). Number the reference edges from \(1\) to \(\ell\) and
+write the marked positions as \(a_1<\cdots<a_k\), with sentinels
+\(a_0=0\), \(a_{k+1}=\ell+1\). Partition the reference vertex indices into
+the blocks \([a_h,a_{h+1})\), for \(0\le h\le k\).
+
+Consider a pair of blocks \(h\le b\). For \(i\) in block \(h\) and \(j\)
+in block \(b\) with \(i<j\), the marked positions in \(P[i,j]\) are
+exactly \(a_{h+1},\ldots,a_b\). Thus \eqref{eq:edgeweight} is the same for
+all such pairs. Let \(C_i=c(P[0,i])\). Add a super-source with an edge
+of weight \((1+r)C_i\) to every \(p_i^+\) in block \(h\). Run one
+shortest-path computation. For each \(j\) in block \(b\), subtract
+\((1+r)C_j\) from its distance. This accounts for the base
+\(-(1+r)c(P[i,j])\) for each possible start.
+
+When \(h<b\), all endpoint pairs considered are forward. For \(h=b\),
+the computation also includes pairs \(i\ge j\). Their offsets
+\((1+r)(C_i-C_j)\) and their path weights are nonnegative, and the
+path weights are positive when \(r<1\). They therefore cannot
+trigger \Strict, or \Weak\ at \(r<1\). Use the linear-time
+boundary algorithm of Section~\ref{sec:boundary} for \Weak\ at \(r=1\).
+There are \((k+1)(k+2)/2\) block pairs. Each graph and its revised weights
+can be prepared in \(O(n+m)\) operations using the reference prefix
+weights and group sums. This proves the \(O((k+1)^2S)\) bound
+with \(O(n+m)\) storage locations. Predecessors recover a detour, and
+\eqref{eq:group-gap} recovers a witnessing scenario.
+
+Exact rational arithmetic has polynomial bit cost. To see this,
+clear the input weight denominators and the denominator of \(r\).
+The product of the denominators has bit length at most the sum of their
+input bit lengths. The scaled weights and the sums along simple
+shortest paths have polynomially bounded bit lengths.
+
+\subsection{Reachability pruning and separate endpoint blocks}
+\label{sec:reachability}
+
+For a mixed group, let \(e\) be the \(a\)-th reference edge
+and let \(f\) be its outside edge. In the split graph, let
+\(s_-,s_+\) be the minimum and maximum start indices reaching
+the tail of \(f\). Let \(t_-,t_+\) be the minimum and maximum
+terminal indices reachable from its head. Empty sets make \(f\)
+irrelevant. For a detour using \(f\), skipping \(e\) requires
+\(i<a\le j\), and keeping \(e\) requires \(i\ge a\) or \(j<a\).
+Thus the respective tests are
+\[
+  s_-<a\le t_+,\qquad
+  s_+\ge a\ \text{or}\ t_-<a .
+\]
+On a DAG these conditions suffice, because a reachable prefix
+and suffix can be concatenated with \(f\) to obtain a simple
+forward detour. On a cyclic graph, failure of a test still
+rules out the corresponding case. All four extrema can be
+computed in \(O(n+m)\) time. Process start copies in increasing
+order to label each reachable vertex with its minimum index,
+searching only unlabelled vertices at every step. Previously
+labelled vertices have already had all their descendants
+explored. Reverse the index order for maxima, and use the
+reverse graph for the terminal labels.
+
+When one test fails, \eqref{eq:edgeweight} has a fixed value on
+every feasible detour that uses \(f\). Keep only positions of
+the \(\kvar\) groups passing both tests when forming blocks.
+Batching now takes \(O((\kvar+1)^2 S)\) on general graphs.
+On a DAG, compare the tail of \(f\) with \(p_a\) in a topological
+order. If the tail is before \(p_a\), every feasible start has
+\(i<a\), and the end index alone determines whether \(e\) is
+skipped. If the tail is at or after \(p_a\), every feasible
+terminal has \(j\ge a\), and only the start index matters.
+The variable groups therefore split into two classes of
+sizes \(k_s\) and \(k_t\). Partition the start indices using only
+the start-dependent groups and the terminal indices using
+only the end-dependent groups. Each block pair again uses
+one assignment of revised edge weights. Any existing path
+between a start and terminal copy in a DAG already has \(i<j\).
+This proves the \(O((k_s+1)(k_t+1)(n+m))\) time bound.
+
+The keep test on a DAG has another interpretation. A detour
+containing \(f\) that keeps \(e\) splices to a path using both
+edges. Conversely, any path using both defines such a detour
+through \(f\). Thus this test identifies exactly the \(\kco\)
+mixed groups whose edges can occur together on a full path.
+
+\subsection{Compressing distances across endpoint pairs}\label{sec:compress}
+
+Use the \(K=\kvar+1\) reference blocks on both axes of a grid.
+Give each block a source portal and a sink portal. Connect the
+source portal to its copies \(p_i^+\) at cost \(HC_i\),
+and the copies \(p_j^-\) to their sink portal at cost
+\(H(C_\ell-C_j)\), where \(H=1+r\).
+Subtract \(HC_\ell\) from the portal distance to minimize the
+revised detour gap across the block pair. Nonforward pairs
+contribute only values strictly above \(HC_\ell\) to the distance
+when \(r<1\), so comparison with \(HC_\ell\) gives both decisions.
+
+In a rectangle of consecutive block indices \(I\times J\),
+the cost of a mixed outside edge can vary only when its
+reference position defines an internal boundary of \(I\) or \(J\).
+Thus a rectangle with sides at most \(b\) has \(O(b)\) variable
+edges. Remove those edges, and retain the portal endpoints and
+the ends of the removed edges. Replace fixed arcs by the distance
+arcs between retained vertices, then restore the variable edges.
+Every path decomposes into fixed portions separated by variable
+edges. Conversely each distance arc represents a walk with fixed
+cost. The resulting graph preserves the queried distances
+simultaneously for the whole rectangle, including for cyclic graphs.
+
+Tile the grid with rectangles of side at most
+\(b=\min\{K,\lceil\sqrt S\rceil\}\). Creating the initial
+representations takes \(O(bS)\) per rectangle by running a
+shortest-path computation from each retained vertex. Recursively
+halve both axes. When an edge becomes constant, add it at its
+fixed cost before computing shortcuts for the child.
+All child terminals were retained in the parent.
+One child compression costs \(O(q^3)\) by Floyd--Warshall when
+the parent has side at most \(q\). The total work at successive
+depths falls geometrically, giving \(O(b^3)\) work
+below each initial rectangle. The singleton rectangles give the
+portal distances. Over the grid the cost is
+\(O(K^2(S/b+b))=O(KS+K^2\sqrt S)\).
+
+On bounded-treewidth graphs, keep the portals and variable edges
+in a tree of small bags. Compress an unmarked leaf or degree-two
+bag by replacing its fixed arcs and incident shortcuts by
+distances on the at most two adjacent bags. The remaining tree
+has \(O(q)\) bags for side length \(q\), since every unmarked bag
+has degree at least three. Each child therefore costs
+\(O((w+1)^3q)\). Summing over the grid gives
+\(O((w+1)^3(n+m+K^2))\); Appendix~\ref{sec:tw} gives the
+representation and proof.
+Appendix~\ref{sec:planar} shows how to preserve planarity through
+the reweighting and use an exact planar distance oracle for the
+initial rectangles.
+
+For the unrestricted bound, an \(O(q^\gamma)\) APSP algorithm
+reduces the descendant work of one tile to \(O(b^\gamma)\).
+Choosing \(b=\min\{K,\lceil S^{1/(\gamma-1)}\rceil\}\)
+gives \(O(KS+K^2 S^{(\gamma-2)/(\gamma-1)})\).
+Essayag and Zabokritskiy~\cite[Theorem~1.1]{essayag}
+give \(\gamma=2.9929729\) for real weights. This yields the
+exponent \(2.49824\) in Theorem~\ref{thm:compression}.
+For asymmetric inputs, keep a start comparison only if
+\(s_+\ge a\) and an end comparison only if \(t_-<a\).
+With \(K_s,K_t\) blocks on the two axes, the same tiling gives
+\(O((K_s+K_t)S+K_sK_t S^{(\gamma-2)/(\gamma-1)})\);
+each cut on either axis contributes at most one variable arc.
+
+\paragraph{Reduction from 5-Clique.}
+In Theorem~\ref{thm:clique}, the detour start specifies the first
+two source vertices and the terminal specifies the next two.
+Each mixed edge gets a reference mate at the phase that enables it.
+Phase charges make the cheapest path use the two current choices.
+Four layers of tests price the four edges between the chosen
+pairs. A fifth test preserves the last vertex in its own layer
+and prices all four edges incident to it. The entrance and exit
+pay the two intra-pair weights. The reduction is combinatorial
+and works with zero and one as the source costs. Appendix~\ref{sec:clique}
+proves the exact gap and the degree bound.
+
+\section{Conditional quadratic hardness}\label{sec:ov}
+
+We prove Theorem~\ref{thm:ov} by reducing bichromatic
+\textsc{Orthogonal Vectors} with \(N\) vectors on each side and
+dimension \(d=O(\log N)\). The low-dimensional conjecture
+rules out \(N^{2-\varepsilon}\) time for every fixed improvement
+\(\varepsilon>0\), for a suitable constant in the dimension bound
+\cite[Conjecture~1.1]{kane}. The task is to find an \(A_i,B_j\)
+with zero Boolean inner product. A bichromatic speedup would also
+solve the single-set version by partitioning on each bit of
+the vector index in turn.
+
+The reference path visits \(s_1,\dots,s_N\), crosses one private
+edge of weight \(M\) to \(t_1\), and visits \(t_2,\dots,t_N\).
+The source is \(s_1\) and the sink is \(t_N\). A detour enters at
+some \(s_i\), passes through \(d\) serial two-chain gadgets,
+and leaves at \(t_j\). Its choice \(\alpha\in\{0,1\}\) in gadget
+\(h\) tests \(A_{ih}\) or \(B_{jh}\), respectively.
+
+Fix \(H=1+r\) and \(L=1-r\). For each \(q<N\) and branch
+\((h,\alpha)\), put one mixed group in the reference interval
+from \(s_q\) to \(s_{q+1}\) and a second from \(t_q\) to
+\(t_{q+1}\). Each has one outside edge in that branch. Set
+\(\chi_A=1-\alpha\), \(\chi_B=\alpha\). Give the two groups
+the supplements
+\[
+D^s_q=2+\chi_A(A_{qh}-A_{q+1,h}),\qquad
+D^t_q=2+\chi_B(B_{q+1,h}-B_{qh}).
+\]
+Each group has nominal weight \(D/(2r)\) on each of its two edges.
+Equation~\eqref{eq:edgeweight} therefore adds the supplement
+exactly when the reference interval skips its mate. The start
+supplements telescope for \(q\ge i\), and the terminal supplements
+for \(q<j\). Let \(B_0=1+3NL/r+H/r\), larger than the sum of
+low-end charges of the \(2(N-1)\) outside group edges on a branch.
+Pad with a private edge to set this branch's low-end charge to
+\(B_0+\chi_A A_{Nh}+\chi_B B_{1h}\).
+Its revised cost is then
+\[
+B_0+2(N-i)+2(j-1)+\chi_A A_{ih}+\chi_B B_{jh}.
+\]
+
+Collect the entrances by a merge chain and distribute the exits
+by a split chain, both ordered by portal index. Let
+\(X_i=c(P[s_1,s_i])\), \(Y_j=c(P[t_1,t_j])\).
+Assign the \(q\)-th merge and split edges respective nominal costs
+\[
+ \frac{H(X_{q+1}-X_q)-2d}{L},\qquad
+ \frac{H(Y_{q+1}-Y_q)-2d}{L}.
+\]
+They are positive because each reference interval has \(2d\)
+edges of weight at least \(1/(2r)\) and \(H>2r\).
+Give every entrance, exit, and inter-gadget connector unit
+nominal weight. Each detour uses \(d+3\) such edges.
+Set \(M=(dB_0+L(d+3)+\zeta)/H\), where \(\zeta=0\) in \Weak\
+and \(\zeta=1/2\) in \Strict\@. The charges on the merge and split
+chains cancel the endpoint terms in the gadget costs and in
+\(-H(X_N-X_i+Y_j)\). Minimizing over the branch choices gives
+\[
+\sum_{h=1}^{d}\min\{A_{ih},B_{jh}\}-\zeta
+ = A_i\cdot B_j-\zeta .
+\]
+Both decisions therefore recognize orthogonal pairs.
+All competitor gaps are at least \(-1/2\) and every detour skips
+the private edge of weight \(M>1/r\). Equation~\eqref{eq:group-gap}
+thus gives a positive nominal gap for every competitor.
+
+The graph is a simple planar DAG of maximum total degree three.
+The total weight is \(O_r(Nd)\). The mixed edges cost \(O_r(1)\)
+each, shared-chain edges \(O_r(d)\) each, branch padding \(O_r(N)\)
+each, and the middle edge \(O_r(Nd)\). A common denominator
+depends only on \(r\). Scale by it and subdivide integer edges
+into unit edges. A mixed pair has equal weights, so pair the unit
+edges at like positions in its two chains. Every original path
+uses each chain in full or avoids it, so the scaled group gaps,
+and the two decisions, are preserved. The size remains \(O_r(Nd)\).
+
+For treewidth, the reference prefix and merge chain form a
+ladder, with both interfaces on the last rung. The suffix and
+split chain give another ladder with interfaces on the first
+rung. Each ladder and each two-chain gadget has a width-two
+decomposition with its two interfaces in one bag.
+Replacing each piece by an edge between its interfaces leaves
+a cycle, using the middle reference edge. Attach the piece
+decompositions to a width-two decomposition of this cycle along
+the interface bags. Subdivisions preserve the width and the
+decomposition has linear size. This proves Theorem~\ref{thm:ov}
+and matches the bounded-treewidth exponent in
+Theorem~\ref{thm:compression}.
+
+\section{Boundary radii}\label{sec:boundary}
+
+For \(r=0\), \Strict\ is negative by nominal optimality. For \Weak,
+compute the nominal distances from \(s\) and retain the tight edges
+\(u\to v\) with finite \(d(u),d(v)\) and \(d(u)+c_{uv}=d(v)\).
+Their \(s\)-\(t\) paths are precisely the nominal shortest paths.
+The tight graph is acyclic because its edge weights are positive.
+Count \(s\)-\(t\) paths up to two in its topological order. The
+running time is \(O(S)\).
+
+At \(r=1\), taking all multipliers to zero makes every path tie.
+Thus \Weak\ asks whether there is another simple \(s\)-\(t\) path.
+By Lemma~\ref{lem:detour}, this is equivalent to the existence of
+a forward detour. In the split graph, process outgoing copies
+\(p_i^+\) in increasing order of \(i\). At step \(i\), search from
+\(p_i^+\) and label reachable unlabelled vertices with \(i\).
+The first label of each vertex is the smallest source index reaching it.
+A search may skip previously labelled vertices because all their
+descendants were covered in earlier searches. There is a forward
+detour precisely when some \(p_j^-\) has label less than \(j\).
+Each vertex and each outgoing adjacency list is processed at most
+once, for \(O(n+m)\) time.
+
+For \Strict\ at \(r=1\), equation~\eqref{eq:group-gap} becomes
+\[
+ \min_\delta(c_\delta(Q)-c_\delta(P))
+ =2\sum_g\min\{c_g(Q)-c_g(P),0\}.
+\]
+A strict improvement is possible precisely when some path uses
+less total weight than \(P\) in at least one group. Only groups
+appearing on \(P\) can give this strict inequality. For each such
+group, retain its edge weights, set all other weights to zero,
+and compute a shortest path. Compare the result with \(c_g(P)\).
+The running time is \(O((1+k_P)S)\). With at most two edges per
+group, the comparison becomes an edge-deletion reachability
+query. For a group contained in \(P\), it suffices to avoid
+one of its reference edges. For a mixed group with reference
+edge \(e\) and outside edge \(f\), avoiding \(e\) suffices if
+\(c_f<c_e\), and otherwise both \(e,f\) must be avoided.
+The fixed-pair oracle in Appendix~\ref{sec:faults} processes all
+these queries in linear total time.
+
+\section{Exact evaluation of maximum regret}\label{sec:regret}
+
+At \(r=0\), the nominal optimality of \(P\) gives \(\Reg(P,0)=0\).
+With single-edge groups, a worst scenario simultaneously for all
+competing paths is to set the reference edges high and the
+remaining edges low. One shortest-path computation gives the exact
+regret in that scenario. More generally, for each group wholly on
+\(P\) use the high endpoint, and for each group wholly outside
+\(P\) use the low endpoint. Only the \(k\) mixed groups need to be
+enumerated. This gives the \(O(2^kS)\) bound. On a DAG, if the
+two edges of a mixed group cannot occur together, charge the
+reference edge \(e\) at \(H_rc_e\) and the outside edge \(f\) at
+\(L_rc_f+2r\min(c_e,c_f)\), with \(H_r=1+r\) and \(L_r=1-r\).
+Subtract \(H_rc_e\) as this group's base. These additive charges
+reproduce the group contribution both when neither edge is used
+and when exactly one is used. Hence only the \(\kco\) co-occurring
+groups require enumeration on DAGs. The evaluation problem
+belongs to NP, since a simple competing path and endpoint
+multipliers certify a positive threshold by
+\eqref{eq:group-gap}.
+
+\subsection{A value-preserving reduction from Max-Cut}
+
+We now use a series of two-chain gadgets as in
+Section~\ref{sec:hardness}, with the reference path taking the
+\(0\)-chain in every gadget. The connecting edges are common to all
+paths. Fix an unweighted simple source graph \(J=(U,F)\). In the
+two chains for \(v\), reserve one unit edge for each incident source
+edge. For a source edge \(\{u,v\}\), group the slot on the \(0\)-chain
+of \(u\) with the slot on the \(1\)-chain of \(v\), and group the
+opposite pair likewise. Each group contains one reference edge
+and one candidate edge.
+
+Let \(L_r=1-r\) and \(H_r=1+r\). For the choice vector \(x\),
+write \(Q_x\) for the corresponding path. If \(x_u=x_v\),
+both groups for \(\{u,v\}\) have group difference zero. If
+\(x_u\ne x_v\), one group has difference \(+1\) and the other
+has difference \(-1\). Their combined minimizing gap is
+\(L_r-H_r=-2r\). Thus the source edges contribute
+\(-2r\cut_J(x)\) to the minimum gap.
+
+For \(0<r=p/q<1\), add \(2(q-p)\) private unit edges to every
+\(0\)-chain and \(2(q+p)\) private unit edges to every \(1\)-chain.
+A switch to a \(1\)-chain has zero minimum gap from the private
+edges, since \(H_r\,2(q-p)=L_r\,2(q+p)\).
+It strictly increases the nominal length. The padding is linear
+in the source graph size for fixed \(r\). When a binary-encoded
+radius is part of the reduction input, use two private edges of
+weight \(1\) on each \(0\)-chain and two of weight \(H_r/L_r\)
+on each \(1\)-chain, which preserves both properties with
+polynomial bit length.
+
+At \(r=1\), add two unit edges to each chain and pair the
+corresponding added edges across chains in two new local groups.
+Any path uses one unit edge per local group, so the added groups
+have zero difference. Give each \(1\)-chain one additional private
+unit edge. It contributes zero to the minimizing gap at \(r=1\),
+and strictly increases the nominal length.
+
+The resulting graph is simple, planar, two-terminal
+series-parallel, and acyclic. Both chains have length at least two.
+The separate connecting edges make the maximum total degree
+three. The longer \(1\)-chains ensure that \(P\) is nominally
+uniquely shortest. Every forward detour is confined to one gadget.
+A cross-gadget group keeps its reference edge on any detour using
+its outside edge. A local padding group always skips its reference
+edge on such a detour. Thus \(\kvar=0\). In either radius regime,
+\begin{equation}
+\max_\delta \bigl(c_\delta(P)-c_\delta(Q_x)\bigr)
+  =2r\cut_J(x),
+\qquad
+\Reg(P,r)=2r\operatorname{MaxCut}(J).
+\label{eq:regretcut}
+\end{equation}
+The reduction compares the regret with \(2rK\) for a cut threshold
+\(K>0\). It also transfers feasible approximation guarantees. A
+scenario and path \(Q_x\) with regret at least a fraction of the
+optimum yield a cut of at least the same fraction.
+
+The cut reduction has \(\kco=2|F|\), since no local padding
+pair can co-occur.
+
+Appendix~\ref{sec:unitregret} uses a linear-size Boolean encoding
+and the fixed-width SAT algorithm in~\cite{ethfalse} to evaluate
+unit-weight instances in subexponential time.
+
+\section{Approximation on DAGs}\label{sec:approx}
+
+We give algorithms that output a feasible \(Q,\delta\), with a
+factor \(A\) meaning regret at least \(\Reg(P,r)/A\). Throughout this
+section groups have at most two edges.
+
+\subsection{Relaxing the shared choices between detours}
+
+In a DAG, any \(s\)-\(t\) path visits the common vertices of \(P\)
+in their reference order. Its forward detours have disjoint
+reference intervals, except for possible shared endpoints.
+Conversely, such nonoverlapping detours can be spliced together
+into one simple path. In a topological order the internal vertices
+of a detour are strictly between its endpoints.
+
+Use Section~\ref{sec:algorithm} to compute, for every endpoint pair
+\((i,j)\), the maximum attainable regret \(b_{ij}\) for a single
+detour. Build an auxiliary DAG on the reference indices,
+with a zero-weight edge for each reference step and an edge
+of weight \(b_{ij}\) for each positive pair. A longest path gives
+a family \(\mathcal D\) of compatible detours of total score \(B\).
+For any competitor and scenario, the regret telescopes over its
+detours. Each detour score is an upper bound on its regret in that
+scenario. It follows that \(B\ge\Reg(P,r)\).
+
+For a mixed group \(g=\{e,f\}\), \(e\in P\), \(f\notin P\), a
+conflict occurs if \(e\) is replaced by detour \(i_g\in\mathcal D\)
+and \(f\) is used by a different detour \(j_g\in\mathcal D\).
+Set \(D_g=2r\min(c_e,c_f)\). For a subset \(I\subseteq\mathcal D\),
+the exact regret of the path splicing in \(I\), maximized over
+scenarios, is
+\begin{equation}
+\sum_{i\in I} b_i -
+\sum_{\substack{g\ {\rm conflicts}\\i_g,j_g\in I}}D_g .
+\label{eq:conflict}
+\end{equation}
+For a group wholly on \(P\) or outside \(P\), all its nonzero
+regret coefficients have the same sign. Its optimum over a
+multiplier therefore equals the sum of its local optima.
+For a mixed group used within a single detour, the local score
+already optimizes the shared choice. If the two contributions
+occur in different selected detours, separate optimization of
+the coefficients \(c_e\) and \(-c_f\) exceeds their joint
+optimization by \(D_g\). This proves \eqref{eq:conflict}.
+
+\subsection{Coloring and the endpoint radius}
+
+Make a simple conflict graph on \(\mathcal D\), joining the two
+detours of each conflict. The detour supplying \(f\) for a conflict
+keeps its reference edge \(e\), so the group passes the keep test.
+The graph therefore has at most \(\kco\) edges and degeneracy
+\(d\le(\sqrt{1+8\kco}-1)/2\). A subgraph of minimum degree
+\(d\) has at least \(d+1\) vertices and at least \(d(d+1)/2\) edges.
+Greedy coloring in reverse minimum-degree removal order uses at
+most \(d+1\) colors. One color has weight at least \(B/(d+1)\).
+It has no internal penalties in \eqref{eq:conflict}. Return its
+spliced path and the maximizing scenario from \eqref{eq:group-gap}.
+
+\paragraph{Computing the relaxed optimum.}
+Let \(B_j\) be the relaxed longest-path score at \(p_j\), and let
+\(F_j=H_r C_j-B_j\), where \(C_j=c(P[0,j])\).
+For the revised detour distance \(d_{ij}\), the score is
+\(H_r(C_j-C_i)-d_{ij}\). Nonpositive scores can be included,
+since reference steps already give a score of zero. Thus
+\[
+ F_0=0,\qquad F_j=\min\left\{F_{j-1}+H_rc_{p_{j-1}p_j},
+                                  \min_{i<j}(F_i+d_{ij})\right\}.
+\]
+Use the state graph of Section~\ref{sec:span}. Replace the
+super-source and terminal offsets by master vertices
+\(v_0,\ldots,v_\ell\) with reference steps of weight \(H_r c_e\).
+Connect \(v_i\) to the initial state of \(p_i^+\) and the
+accepted states of \(p_j^-\) to \(v_j\), at zero cost. Place
+each master between its incoming and outgoing copies in the
+topological order. Traversing the state graph between two
+masters computes exactly one revised detour distance \(d_{ij}\).
+A single shortest-path computation from \(v_0\) implements the
+recurrence, and predecessors recover \(\mathcal D\).
+The total cost including coloring and witness recovery is
+\(O(Z(n+m))\).
+
+At \(r=1\), every local group's regret contribution is nonnegative.
+Each conflict \(g\) can be charged to the contribution of the
+reference edge \(e\) in detour \(i_g\). Its contribution there is
+\(2c_e\ge D_g\), so total penalties are at most \(B\).
+Independently selecting each detour with probability \(1/2\)
+gives expected regret at least \(B/2-B/4=B/4\) by
+\eqref{eq:conflict}. Conditional expectations give a deterministic
+choice by fixing the detours one at a time. The objective contains
+only vertex terms and pair terms, so the changes can be computed
+from the incident conflicts. This proves the factor-four bound.
+
+At \(r=1\) a directed-cut reduction strengthens the lower bound.
+For each source arc \(u\to v\), create one group with a unit
+edge on \(u\)'s \(0\)-chain and one on \(v\)'s \(1\)-chain.
+As before, add two locally paired unit edges to each chain.
+Add \(\max\{0,\deg^+(v)-\deg^-(v)+1\}\) private unit edges to
+the \(1\)-chain of \(v\) to make it nominally longer.
+The padding has zero regret. A source arc group contributes
+two precisely when its tail chooses \(1\) and its head chooses
+\(0\), since then neither of its two edges is used. All other
+choices contribute zero. Consequently the maximum regret is
+twice the maximum directed-cut size, on the same restricted
+target graphs.
+
+H{\aa}stad's directed-cut lower bound~\cite[Theorem~8.3]{hastad}
+therefore transfers to the endpoint radius.
+For any fixed \(\varepsilon>0\), a feasible
+\((12/13+\varepsilon)\)-fraction guarantee would imply P=NP.
+To use a weighted statement of the cut lower bound, let \(W\)
+be the total edge weight and \(M\) the number of source edges.
+Rescale by \(L/W\), where \(L=\lceil M/\eta\rceil\),
+round weights down and replace each resulting integer weight
+by that many parallel unit edges. Under scaling back, no cut
+loses more than \(\eta W\le 4\eta\operatorname{OPT}\), since a
+random bipartition puts a quarter of the arc weight in the cut
+in expectation. The construction gives each parallel arc
+separate slots, keeping the target simple. Choosing a
+sufficiently small constant \(\eta\) transfers the lower bound.
+
+\subsection{A near-tight lower bound at interior radii}
+
+For fixed \(r=p/q\in(0,1)\), reduce from maximum independent set on
+a simple graph \(J\) with \(N\) vertices. Use the same series
+of two-chain gadgets and the all-zero reference path. For each
+source edge \(u<v\), create a single group with a unit edge on the
+\(0\)-chain of \(u\) and a unit edge on the \(1\)-chain of \(v\).
+Write \(U_r=q-p\), \(V_r=q+p\), \(h=\gcd(U_r,V_r)\).
+Pad each pair of chains to lengths \(a_v,b_v\) satisfying
+\[
+V_ra_v-U_rb_v=h,\qquad b_v>a_v\ge\max\{2,\deg_J(v)\}.
+\]
+The congruence \(V_ra_v\equiv h\pmod {U_r}\) is solvable in an
+interval of \(U_r/h\) consecutive integers. Choosing \(a_v\) in
+such an interval starting at \(\max\{2,\deg_J(v)\}\) ensures that
+\(b_v>a_v\), since \(V_r-U_r\ge h\). This gives a linear-size
+unit-weight construction at fixed \(r\) with the earlier structural
+restrictions. Here \(\kvar=0\) and \(\kco=|E(J)|\), since the
+two edges of each mixed group are in different gadgets.
+
+Each single detour has regret \(\lambda=h/q>0\), since all
+mixed-group partners lie in other gadgets. If \(A\) is the
+set of chosen \(1\)-chains, then precisely the source edges
+inside \(A\) create conflicts. The exact regret of the chosen path is
+\[
+\lambda |A|-2r\,|E(J[A])|.
+\]
+Since \(2r\ge\lambda\), deleting one endpoint of every still
+present internal edge gives an independent set of size at least
+the regret divided by \(\lambda\). Conversely a maximum
+independent set realizes regret \(\lambda\alpha(J)\). Thus any
+feasible approximation transfers with its factor unchanged.
+
+By complementing graphs in Zuckerman's clique hardness
+theorem~\cite[Theorem~1.1]{zuckerman}, for any \(\eta>0\)
+an \(N^{1-\eta}\)-factor approximation for independent set would
+imply P=NP. Since \(\kco\le N(N-1)/2\), an
+\(O((\kco+1)^{1/2-\varepsilon})\)-factor approximation for regret
+would give an \(O(N^{1-2\varepsilon})\)-factor approximation for
+independent set. This completes the proof of
+Theorem~\ref{thm:mainregret}.
+
+\paragraph{Open question.}
+A near-quadratic unrestricted algorithm on general digraphs
+would give a near-quartic algorithm for Min-Weight 5-Clique.
+The unrestricted lower bound from Orthogonal Vectors is quadratic.
+
+\paragraph{Draft provenance.}
+OpenAI Codex assisted with algorithm and proof development,
+finite computational checks, and manuscript drafting. Independent
+author review of this revision is pending.
+
+\clearpage
+\begingroup
+\small
+\begin{thebibliography}{99}
+
+\bibitem{almanw}
+J.~Alman and V.~Vassilevska Williams.
+\newblock Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs.
+\newblock \href{https://arxiv.org/abs/2610.06783}{arXiv:2610.06783}, 2026.
+
+\bibitem{biedl}
+T.~Biedl, E.~Chambers, I.~Kostitsyna, and G.~Rote.
+\newblock \emph{Sweeping x-monotone pseudolines}.
+\newblock \href{https://page.mi.fu-berlin.de/rote/Papers/pdf/Sweeping\%2Bx-monotone\%2Bpseudolines.pdf}{Author manuscript}, Theorem~3.
+
+\bibitem{bodlaender}
+H.~L. Bodlaender.
+\newblock A linear-time algorithm for finding tree-decompositions of small treewidth.
+\newblock \emph{SIAM Journal on Computing}, 25(6):1305--1317, 1996.
+\newblock \href{https://doi.org/10.1137/S0097539793251219}{Publisher version}.
+
+\bibitem{chakravarti}
+N.~Chakravarti and A.~P.~M. Wagelmans.
+\newblock Calculation of stability radii for combinatorial optimization problems.
+\newblock \emph{Operations Research Letters}, 23(1--2):1--7, 1998.
+\newblock \href{https://pure.eur.nl/en/publications/calculation-of-stability-radii-for-combinatorial-optimization-pro/}{Publication record}.
+
+\bibitem{chassein}
+A.~Chassein and M.~Goerigk.
+\newblock Min-max regret problems with ellipsoidal uncertainty sets.
+\newblock \href{https://arxiv.org/abs/1606.01180}{arXiv:1606.01180}, 2016.
+
+\bibitem{choudhary}
+K.~Choudhary.
+\newblock An optimal dual fault tolerant reachability oracle.
+\newblock In \emph{ICALP}, LIPIcs~55, pp.~130:1--130:13, 2016.
+\newblock \href{https://doi.org/10.4230/LIPIcs.ICALP.2016.130}{Publisher version}.
+
+\bibitem{essayag}
+I.~B. Essayag and A.~L. Zabokritskiy.
+\newblock Faster deterministic all-pairs shortest paths with real edge weights.
+\newblock \href{https://arxiv.org/abs/2611.17215v3}{arXiv:2611.17215v3}, 2026.
+
+\bibitem{ethfalse}
+OpenAI.
+\newblock The exponential time hypothesis is false.
+\newblock \href{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{Preprint, revision of 25 October 2026}.
+
+\bibitem{garey}
+M.~R. Garey, D.~S. Johnson, and L.~Stockmeyer.
+\newblock Some simplified NP-complete graph problems.
+\newblock \emph{Theoretical Computer Science}, 1(3):237--267, 1976.
+
+\bibitem{goldberg}
+P.~W. Goldberg and A.~McCabe.
+\newblock Shortest paths with bundles and non-additive weights is hard.
+\newblock In \emph{Algorithms and Complexity (CIAC)}, LNCS~7878,
+pp.~262--273, 2013.
+\newblock \href{https://www.cs.ox.ac.uk/people/paul.goldberg/papers/CIAC13-gm.pdf}{Author manuscript}.
+
+\bibitem{hastad}
+J.~H{\aa}stad.
+\newblock Some optimal inapproximability results.
+\newblock \emph{Journal of the ACM}, 48(4):798--859, 2001.
+
+\bibitem{jager}
+G.~J{\"a}ger and D.~Panasenko.
+\newblock Algorithms for computing set tolerances: Theory, computational
+analysis and applications.
+\newblock \href{https://arxiv.org/abs/2605.10542}{arXiv:2605.10542}, 2026.
+
+\bibitem{kane}
+D.~M. Kane and R.~Williams.
+\newblock The orthogonal vectors conjecture for branching programs and formulas.
+\newblock \href{https://arxiv.org/abs/1709.05294}{arXiv:1709.05294}, 2017.
+
+\bibitem{karczmarzs}
+A.~Karczmarz and P.~Sankowski.
+\newblock A deterministic parallel APSP algorithm and its applications.
+\newblock In \emph{SODA}, 2021.
+\newblock \href{https://arxiv.org/abs/2101.02311}{Author manuscript}.
+
+\bibitem{kasperski}
+A.~Kasperski and P.~Zieli\'nski.
+\newblock Minmax regret approach and optimality evaluation in
+combinatorial optimization problems with interval and fuzzy weights.
+\newblock \emph{European Journal of Operational Research},
+200(3):680--687, 2010.
+\newblock \href{https://ki.pwr.edu.pl/zielinski/publications/papers/ejor5.pdf}{Author manuscript}.
+
+\bibitem{knz}
+R.~Krauthgamer, H.~L. Nguyen, and T.~Zondiner.
+\newblock Preserving terminal distances using minors.
+\newblock \emph{SIAM Journal on Discrete Mathematics}, 28(1):127--141, 2014.
+\newblock \href{https://doi.org/10.1137/120888843}{Publisher version}.
+
+\bibitem{lincoln}
+A.~Lincoln, V.~Vassilevska Williams, and R.~Williams.
+\newblock Tight hardness for shortest cycles and paths in sparse graphs.
+\newblock In \emph{SODA}, pp.~1236--1252, 2018.
+\newblock \href{https://arxiv.org/abs/1712.08147}{Author manuscript}.
+
+\bibitem{megiddo}
+N.~Megiddo.
+\newblock Combinatorial optimization with rational objective functions.
+\newblock \emph{Mathematics of Operations Research}, 4(4):414--424, 1979.
+\newblock \href{https://doi.org/10.1287/moor.4.4.414}{doi:10.1287/moor.4.4.414}.
+
+\bibitem{mozesprigan}
+S.~Mozes and D.~Prigan.
+\newblock Distances in planar graphs are almost for free!
+\newblock \href{https://arxiv.org/abs/2603.26313}{arXiv:2603.26313}, 2026.
+
+\bibitem{saha}
+B.~Saha, V.~Vassilevska Williams, Y.~Xu, and C.~Ye.
+\newblock Fine-grained optimality of partially dynamic shortest paths and more.
+\newblock In \emph{SODA}, 2025.
+\newblock \href{https://arxiv.org/abs/2407.09651}{Author manuscript}.
+
+\bibitem{yang}
+S.~Yang, S.~Trajanovski, and F.~A. Kuipers.
+\newblock Optimization problems in correlated networks.
+\newblock \emph{Computational Social Networks}, 3:1, 2016.
+
+\bibitem{zuckerman}
+D.~Zuckerman.
+\newblock Linear degree extractors and the inapproximability of max clique
+and chromatic number.
+\newblock \emph{Theory of Computing}, 3:103--128, 2007.
+\newblock \href{https://theoryofcomputing.org/articles/v003a006/}{Publisher version}.
+
+\end{thebibliography}
+\endgroup
+\clearpage
+\appendix
+
+\section{Recursive compression on a tree decomposition}\label{sec:tw}
+
+We prove the bounded-treewidth bound of Theorem~\ref{thm:compression}.
+Fixed-weight terminal distance compression for undirected graphs
+of bounded treewidth is studied by Krauthgamer, Nguyen, and
+Zondiner~\cite{knz}. We use directed shortcuts and retain a
+bag representation that permits freezing more edges in a child
+rectangle and compressing again.
+
+Use the split graph with block portals from Section~\ref{sec:compress}.
+In each original bag replace each reference vertex by its two split
+copies and include both portals for its block. This leaves bag size
+at most \(4(w+1)\). The bags containing a block portal are connected:
+the block is a contiguous reference subpath and consecutive vertices
+appear together in an original bag. Every artificial arc fits in a
+bag containing the corresponding reference vertex.
+Assign each input edge to a bag containing its ends, and each portal
+to a bag containing it. Assignments can be computed by radix sorting
+the vertex pairs occurring in bags and in input arcs.
+
+For a rectangle, mark the bags hosting queried portals or variable
+edges. Each surviving bag stores static arcs within itself.
+Each surviving tree edge stores static arcs on the union of its
+two bags. Variable edges stay separate at their hosting bags.
+For a child rectangle, put the newly constant arcs into their
+host bag's static table at their determined prices. Mark only
+the hosts needed by the child. Maintain the smallest length for
+each ordered pair in a static table.
+
+Eliminate an unmarked leaf or unmarked degree-two bag. Take the
+union of its static arcs and the static arcs of its incident tree
+edges. Compute directed distances in this local graph on the union
+of at most three bags. Restrict them to the union of the neighboring
+bags, omitting infinite distances and self-loops. For a leaf, add
+the resulting shortcuts to the neighboring bag's table. For a
+degree-two node, place them on a new tree edge between its neighbors.
+The original bag labels of the survivors are retained.
+
+Any vertex of a removed bag that still occurs elsewhere appears in
+one of its neighboring bags by connectedness. That neighboring
+union therefore contains every interface between the local graph
+and surviving arcs. A path through the local graph can be shortened
+using the new shortcuts and each shortcut can be expanded back.
+All removed arcs have fixed costs throughout the rectangle.
+The operation therefore preserves distances simultaneously for
+every assignment in the rectangle. Bag occurrences remain connected:
+removing a leaf removes an endpoint of an occurrence subtree, while
+suppressing a degree-two node replaces the path through it by an edge.
+The invariant persists, including for directed cycles.
+
+Once neither elimination applies, leaves are marked and unmarked
+nodes have degree at least three. There are \(O(q)\) marked bags and
+thus \(O(q)\) surviving bags in a rectangle of maximum side \(q\).
+Use a queue of unmarked nodes of degree at most two.
+An elimination takes \(O((w+1)^3)\) by Floyd--Warshall on the local
+graph. At the root the cost is \(O((w+1)^3(n+m))\), including
+assignment and copying. At depth \(h\ge1\) the at most \(4^h\) child
+rectangles start with \(O(K/2^{h-1}+1)\) bags each, and cost in total
+\(O((w+1)^3 K^2)\) over all levels up to \(\lceil\log_2 K\rceil\).
+Singleton rectangles give the two portal distances for their
+query, with the portal serving only its one endpoint role.
+The comparison uses the benchmark \(HC_\ell\). Each finite shortcut
+is a distance in a subgraph of fixed arcs, so for unit weights and
+fixed rational \(r\) all scaled costs fit in \(O(\log(n+m))\) bits.
+For fixed \(w\), the initial decomposition can be found
+in linear time~\cite{bodlaender}.
+
+\begin{samepage}
+\section{A planar bound without vertex splitting}\label{sec:planar}
+
+Let \(N=n+m\). Compute the reference blocks as before, using the
+split graph only for the reachability tests. For block \(I\), write
+\(a_I,b_I\) for its first and last reference indices. For distance
+queries, keep the original vertices. Retain the reference edges
+internal to blocks at cost \(Hc_e\) and delete the inter-block
+reference edges. Give each nonreference edge its revised weight
+for the block pair, plus a penalty \(M=HC_\ell+1\) for each of its
+endpoints on \(P\).
+\end{samepage}
+
+For \(I<J\), ask for the distance from \(p_{a_I}\) to \(p_{b_J}\)
+and compare with \(2M+H(C_{b_J}-C_{a_I})\).
+Any such walk has at least two incidences of a nonreference edge
+with \(P\). With exactly two incidences, it follows the reference
+prefix inside \(I\), takes one detour with endpoints \(p_i,p_j\)
+and interior outside \(P\), and follows the reference suffix
+inside \(J\). Its revised distance minus the benchmark is
+the revised detour cost minus \(H(C_j-C_i)\).
+Nonnegative revised costs allow cycles in the detour to be removed.
+A walk with any intermediate visit to \(P\) between its exit and
+final return pays at least four penalties. It costs strictly more
+than the benchmark, so both comparisons are sound.
+The \(K\) diagonal cells use the ordinary split-graph method,
+at cost \(O(KS)\), and reversed block pairs are unnecessary.
+
+The fixed arcs in an initial rectangle of side \(b\) now form
+a planar subgraph of the input. Parallel fixed arcs may be
+consolidated by keeping a cheapest arc per ordered pair.
+Use the exact planar distance oracle of Mozes and Prigan
+\cite[Theorem~1.1]{mozesprigan}, which takes \(N^{1+o(1)}\)
+preprocessing time and \(\log^{2+o(1)}N\) per query.
+Construct shortcuts for all pairs of retained vertices using
+\(O(b^2)\) queries. The recursive work remains \(O(b^3)\)
+per initial rectangle. Choosing
+\(b=\min\{K,\lceil N^{1/3}\rceil\}\) gives
+\[
+ O\!\left(KS+\left\lceil K/b\right\rceil^2
+    \bigl(N^{1+o(1)}+b^2\log^{2+o(1)}N+b^3\bigr)\right)
+ \le N^{7/3+o(1)} .
+\]
+With the \(O(q^\gamma)\) solver for the dense descendants used
+in Section~\ref{sec:compress}, set \(b=\min\{K,\lceil N^{1/\gamma}\rceil\}\).
+Replacing \(b^3\) by \(b^\gamma\) in the bound gives
+\(N^{2+(\gamma-2)/\gamma+o(1)}\), which is \(N^{2.33177+o(1)}\)
+for the stated APSP exponent.
+
+\section{A state graph for overlapping spans}\label{sec:span}
+
+Let \(\sigma(x)\) be the position of the original strongly connected
+component of \(x\) in a condensation topological order. Split copies
+inherit their original component. For a variable group with reference
+position \(a\) and outside edge \(f\), keep the start test if
+\(s_+\ge a\) and the terminal test if \(t_-<a\). The other tests are
+constant, respectively \(i<a\) and \(j\ge a\). A retained start test
+has span \([\sigma(p_a),\sigma(\operatorname{tail} f)]\). A retained
+terminal test has span \([\sigma(\operatorname{tail} f),\sigma(p_a)]\).
+These intervals are nonempty by the respective reachability tests.
+At \(x\), let \(A_x,B_x\) be the sets of reference indices whose
+start and terminal spans cover \(\sigma(x)\). Define \(w_s,w_t\)
+as the largest sizes of these sets.
+
+A state along a detour from \(p_i^+\) stores the rank
+\(|\{a\in A_x:a\le i\}|\) and a deadline \(b\in B_x\cup\{\infty\}\).
+A deadline requires the final index \(j<b\). The rank gives the
+truth of each active start test. Along an edge, preserve the
+relative status of retained indices and forget those leaving the
+span. A newly active index belongs to a component after the previous
+state, so the original start is earlier than that index. When
+starting at \(p_i^+\), initialize the rank using \(i\) and the deadline
+to infinity.
+
+For a variable outside edge \(f\), if its start test \(i<a\) is
+false, charge \(L c_f\), where \(L=1-r\). If the test is true,
+one transition charges \(L c_f+2r\min(c_e,c_f)\).
+If the group still needs its terminal test, a second transition
+charges \(L c_f\) and tightens the deadline to \(\min\{b,a\}\).
+A deadline is discarded as infeasible when the next component lies
+after its reference component. A terminal \(p_j^-\) must pass
+the final test \(j<b\). Fixed-price edges follow
+\eqref{eq:edgeweight} as determined in Section~\ref{sec:reachability}.
+Every legal detour has an expanded path of its exact cost by
+taking the low charge precisely when permitted. Every accepted
+expanded path pays at least the correct per-edge cost for its
+endpoints. Cycles in a projection can be removed with endpoints
+fixed since all revised per-edge weights are nonnegative.
+Inject start costs \((1+r)C_i\) and subtract terminal costs
+\((1+r)C_j\). Invalid pairs \(i\ge j\) cannot produce a negative
+gap, or a zero gap at \(r<1\), as in Section~\ref{sec:algorithm}.
+The boundary method handles \Weak\ at \(r=1\).
+
+Let \(Z=\max_x (|A_x|+1)(|B_x|+1)\).
+There are at most \(Z\) states per vertex and two
+transitions per source state and edge. The sorted span lists are
+obtained in reference-index order. Merging the lists at the two
+ends of an edge precomputes rank projection and deadline updates
+in \(O(Z)\) time. One shortest-path computation in the expanded
+graph gives the bound \(O(ZS)\). On a DAG it uses
+topological relaxation. Otherwise the heap logarithm is still
+\(O(\log(n+1))\) since the expansion has polynomial size.
+
+\section{Computing exact instability thresholds}\label{sec:radius}
+
+Let \(\rho_{\mathrm w}\) be the smallest radius in \([0,1]\) for which
+\Weak\ is positive. Let \(\rho_{\mathrm s}\) be the infimum of radii
+in \([0,1]\) for which \Strict\ is positive. Use \(+\infty\) for
+an empty set of radii. When finite, the respective positive sets
+are \([\rho_{\mathrm w},1]\) and \((\rho_{\mathrm s},1]\).
+For a path pair or detour, write the minimum gap as \(A-rB\),
+where \(A\) is the nominal gap and \(B\) is the sum of absolute
+group differences. Here \(A\ge0\) by nominal optimality and \(B\ge A\).
+A candidate with \(B=0\) has gap identically zero. A candidate
+with \(B>0\) has crossing radius \(A/B\).
+
+\begin{theorem}\label{thm:radius}
+With groups of size at most two, both thresholds can be
+computed exactly in \(O((\kvar+1)^2S\log(W+1))\) arithmetic operations,
+where \(W\) is the sum of the nominal edge weights after clearing
+denominators. Both also admit a strongly polynomial algorithm
+using \(O((\kvar+1)^2S^2)\) arithmetic operations, or
+\(O((k_s+1)(k_t+1)S^2)\) on a DAG. With groups of size at most
+three, exact computation of either threshold is NP-hard.
+\end{theorem}
+
+\begin{proof}
+After clearing denominators, \(B\) is an integer at most \(W\),
+because shared edges cancel and every remaining edge contributes
+at most once to the sum of absolute differences. Distinct candidate
+ratios \(A/B\) differ by at least \(1/W^2\). Test the boundary radii first
+to handle the empty sets and a zero weak threshold. In the other cases,
+bisect an interval whose lower endpoint has a negative decision and
+whose upper endpoint has a positive decision. After
+\(O(\log(W+1))\) queries its length is less than \(1/W^2\).
+A witness \(Q\) at the upper endpoint has \(B>0\) and \(A/B\)
+in the final interval. Since the true threshold is also a candidate
+ratio in this interval, the two coincide. Section~\ref{sec:algorithm}
+implements the queries within the stated bound. At \(r=1\), use the
+linear-time algorithm for \Weak\ and the block algorithm for \Strict.
+
+For the strongly polynomial bound, work with one forward endpoint
+pair at a time. Equation~\eqref{eq:edgeweight} is affine in \(r\)
+and nonnegative on \([0,1]\). Use parametric search
+\cite{megiddo} to simulate a shortest-path algorithm just to one
+side of the unknown threshold \(\rho\) of this pair. Handle
+absent thresholds and a zero weak threshold with endpoint tests.
+For the weak threshold simulate immediately to the left of \(\rho\).
+For the strict threshold simulate immediately to its right. Each key
+comparison involves two affine functions. If their intersection \(z\)
+belongs to \([0,1]\), run the numerical decision algorithm at \(z\)
+for this pair. In the weak case the answer is positive exactly when
+\(\rho\le z\), which places the left neighborhood on the left of \(z\).
+In the strict case the answer is positive exactly when \(\rho<z\),
+which places the right neighborhood on the left of \(z\). A negative
+answer in either case selects the right of \(z\). Constant comparisons
+and intersections outside the radius interval are resolved directly.
+The simulated execution thus returns a path that minimizes the gap
+throughout some neighborhood on the selected side of \(\rho\).
+
+The minimum over the finite set of simple detours is continuous and
+has value zero at the finite threshold being sought. The path returned
+in the weak simulation has positive gap immediately to the left of
+\(\rho\), while the path returned in the strict simulation has
+negative gap immediately to the right. Its affine gap therefore has
+\(B>0\) and crosses zero at \(\rho=A/B\). Each simulated run costs
+\(O(S^2)\) arithmetic operations, since it makes \(O(S)\) comparisons
+and each can use one numerical run. The affine coefficients, their
+intersection ratios, and all numerical shortest-path sums have
+polynomial bit length. Taking the minimum over all endpoint pairs
+is exact by Lemma~\ref{lem:detour} and costs \(O(\ell^2 S^2)\).
+
+To obtain the stated bounds, simulate a whole block-pair run
+instead of a single endpoint pair. The block definition of
+Section~\ref{sec:reachability} is independent of \(r\), and the
+super-source weights and terminal offsets are affine in \(r\).
+The same numerical comparisons resolve each simulated branch.
+On general graphs, an invalid endpoint pair \(i\ge j\) in a
+diagonal block has positive gap for \(r<1\) and nonnegative
+gap at \(r=1\). The only possible spurious weak threshold is
+\(1\). Use the linear-time boundary algorithm to obtain a
+legitimate weak witness at \(1\) before the simulation, or
+return infinity if there is none. If the minimum block
+threshold equals \(1\), return that witness.
+
+The span state graph provides another bound. Its transitions
+are fixed with respect to \(r\) and their charges are affine.
+For \(T=ZS\), bisection takes
+\(O(T\log(W+1))\) operations and parametric simulation
+of the full state graph takes \(O(T^2)\). As above, the weak
+threshold \(1\) uses a legal boundary witness.
+
+For hardness, the tests \(\rho_{\mathrm w}\le 1/2\) and
+\(\rho_{\mathrm s}<1/2\) solve the two NP-complete decision problems.
+\end{proof}
+
+\section{A frontier algorithm for larger groups}\label{sec:frontier}
+
+Fix the forward detour endpoints. Let \(\Mixed\) consist of groups with
+\(b_g>0\) and at least two candidate edges. Use the same base contribution
+as in Section~\ref{sec:algorithm}. For any \(g\in\Mixed\), choosing a
+high multiplier charges \((1+r)c_e\) for each of its used edges.
+Choosing a low multiplier charges \((1-r)c_e\) for each of its used
+edges and a single fee of \(2rb_g\). Groups outside \(\Mixed\) use the
+additive weights of \eqref{eq:edgeweight}. Enumerating the multipliers
+for groups in \(\Mixed\) gives an exact \(O(2^{|\Mixed|}S)\)
+arithmetic bound for this endpoint pair.
+
+For a candidate DAG, fix a topological order and discard vertices
+outside all candidate source-to-sink paths. For each \(g\in\Mixed\),
+let \(f(g)\) and \(l(g)\) be the first and last positions of a tail of
+a candidate edge of \(g\). At a vertex at position \(i\), retain the
+high/low choice of each group in the set
+\[
+ A_i=\{g\in\Mixed:f(g)<i\le l(g)\}.
+\]
+The maximum \(w=\max_i |A_i|\) is the frontier width. Along an edge
+whose tail and head have positions \(i<j\), choices on \(A_i\cap A_j\)
+are preserved. Charge the low fee for a group choosing low in
+\(A_j\setminus A_i\). The edge's group, if present in either state,
+uses the associated multiplier. If its group is absent from both
+states, the edge jumps past the group's active interval and this is
+the only use of that group on the path. Minimize that group's increment
+locally using \eqref{eq:edgeweight}.
+
+Along a topologically increasing path, the visited positions of
+each active interval form a contiguous subsequence. The retained
+choice is thus consistent and any low fee is charged once. Conversely,
+a path and a fixed set of group choices define a state path, with
+local minimization allowed whenever the active interval was skipped.
+These two directions give the exact optimum. For each original edge,
+project the start state and the end state onto their common groups
+using an intermediate layer. One transition from each start state
+and one to each end state suffice. Place the edge weight on whichever
+transition knows its group's choice, and put new low fees on the
+transition to the end state. This factors the compatibility relation
+through a shared assignment and bounds the expanded graph size by
+\(O((n+m)2^w)\). Topological relaxation then gives
+\(O((n+m)2^w\poly(B_{\rm in}))\) time, including state encoding
+and exact arithmetic for input bit length \(B_{\rm in}\).
+
+\begin{proposition}[Selecting the topological order]\label{prop:order}
+Deciding whether the minimum frontier width is at most a given bound
+is NP-complete even when every relevant group has exactly two
+candidate edges that can occur on the same detour.
+\end{proposition}
+
+\begin{proof}
+Directed cutwidth asks for a topological order minimizing the maximum
+number of arcs crossing a prefix cut of a DAG. Its decision version is
+NP-hard by Biedl et al.~\cite[Theorem~3]{biedl}.
+Let \(D\) be such a DAG with at least one arc. Keep all of its vertices
+and arcs in the candidate graph and add a new source \(s\) and sink \(t\)
+with private edges \(s\to v\) and \(v\to t\) at each old vertex \(v\).
+For every old arc \(e=u\to v\), create a private new vertex \(z_e\)
+and edges \(v\to z_e\) and \(z_e\to t\).
+Give \(u\to v\) and \(v\to z_e\) a common group \(g_e\), and give
+\(z_e\to t\) a private group. Add a disjoint reference chain from
+\(s\) to \(t\) with one unit edge of each group \(g_e\).
+All candidate weights can be set to \(|E(D)|+1\), so the chain
+is uniquely nominally shortest. Both candidate edges of \(g_e\)
+occur along \(s,u,v,z_e,t\).
+
+In any topological order of the candidate graph, a group is active
+at a cut exactly when the tails \(u,v\) straddle that cut.
+Projecting the order onto \(V(D)\) therefore preserves the maximum
+number of crossing arcs. Conversely, any topological order of \(D\)
+extends by putting \(s\) first, the \(z_e\) after the old vertices,
+and \(t\) last. Thus optimal widths are equal. The zero-arc case has
+width zero and maps to a fixed zero-width instance. A topological
+order and its cut counts can be verified in polynomial time.
+\end{proof}
+
+For exactly two co-occurring edges per relevant group, the connection
+also holds in reverse as a weighted layout formulation. Put a
+weight-one layout arc between the two tails of each group, oriented
+in their reachability order, and retain the original precedence
+constraints using weight-zero arcs. The number of active groups
+at each cut equals the weighted directed cutwidth objective at that cut.
+
+\section{A weaker approximation on general directed graphs}
+\label{sec:cycles}
+
+\begin{proposition}
+For two-edge groups on a general directed graph, maximum regret
+admits a deterministic \(\min\{\ell,2(k+1)\}\)-factor
+approximation in \(O(\ell^2S)\) arithmetic operations.
+\end{proposition}
+
+\begin{proof}
+Consider a path and scenario attaining the optimum.
+Split the path at reference vertices as in Lemma~\ref{lem:detour}.
+The intervals of the forward segments, including reference steps,
+cover every reference cut. Take an inclusion-minimal subcover.
+Its depth is at most two. If three intervals cover the same
+cut, their left and right endpoints are each strictly increasing
+in left-endpoint order, by minimality. The first and third
+intervals overlap and cover the middle one, a contradiction.
+The selected intervals have total reference cost at least
+\(c_\delta(P)\), and their actual segment costs sum to at most
+\(c_\delta(Q)\). Color this depth-two interval family with two
+colors. One color attains total local regret at least
+\(\Reg(P,r)/2\). Consequently the relaxed longest-path score
+\(B\) of Section~\ref{sec:approx}, using positive forward
+detours and zero reference steps, is at least \(\Reg(P,r)/2\).
+
+The relaxed family can now splice to a walk, since two detours
+may intersect off \(P\). Each mixed group gives a star of
+conflicts. Its center is the detour that replaces its reference
+edge, and its leaves are all other detours using its outside
+edge. There are at most \(k\) centers, hence the conflict graph
+has degeneracy at most \(k\). A heaviest color class in a greedy
+degeneracy coloring has score at least \(B/(k+1)\). For each group
+in this class, all contributions have a common maximizing
+multiplier, because opposite contributions are either within
+one detour or joined by a conflict. The corresponding scenario
+achieves this score on the spliced walk. Erase closed subwalks
+under that scenario to obtain a simple path of no greater cost.
+
+An independent bound follows by choosing the best single forward
+detour. The optimum gap telescopes, backwards segments have
+nonpositive regret, and there are at most \(\ell\) forward
+segments. The best detour therefore achieves at least
+\(\Reg(P,r)/\ell\). Return the better witness. Both constructions
+use the same \(\ell^2\) detour distance computations. The conflict
+stars and path recovery fit within \(O(\ell^2S)\).
+\end{proof}
+
+\paragraph{Few reference vertices per strongly connected component.}
+Let \(d\) be the largest number of reference vertices in one strongly
+connected component. If an outside edge \(f\) occurs in \(q\) chosen
+detours, the \(q-1\) endings of all but the last lie in the component
+of \(f\). For each two consecutive uses, take the first suffix,
+follow the reference path to the next start, and take the next
+prefix back to the tail of \(f\). Together with \(f\) this is a
+closed walk. Thus each conflict star has at most \(d+1\) leaves.
+Coloring gives a factor \(O(\sqrt{(k+1)(d+1)})\), which can be
+combined with the preceding bound. If \(d=1\), a reversed visit
+to two reference vertices would put them in the same component.
+Hence the optimum visits \(P\) in order and the relaxed score
+satisfies \(B\ge\Reg(P,r)\).
+
+At \(r=1\), charge each conflict star the group's local contribution
+at its center for every selected leaf when the center is selected.
+This is an overestimate of the loss. Each leaf alone contributes
+zero to the group, and selecting all of them can eliminate at most
+the center's nonnegative contribution. The local contributions
+summed over center groups total at most \(B\). Selecting detours
+independently with probability \(p=1/(2(d+1))\) gives expected
+score at least \(pB-p^2(d+1)B=B/(4(d+1))\) under this overestimate.
+The overestimate is pairwise, so conditional expectations give a
+deterministic \(8(d+1)\)-factor approximation. For \(d=1\)
+the factor is eight. The running time remains \(O(\ell^2 S)\).
+
+The relaxed score can also be computed with the span graph.
+Attach the master vertices as on a DAG. Until a segment leaves
+its initial component, retain its exact start index \(i\).
+There are at most \(d\) such indices, plus one state indicating
+an earlier component. At a terminal check \(i<j\) if the exact
+index is still retained. The master-to-master traversals now
+have strictly increasing indices. Even when a traversal inside
+the expanded graph projects to a walk, deleting its closed
+subwalks produces a legal detour of no greater revised cost.
+Thus the master distances implement the same forward recurrence.
+This gives an alternative \(O((d+1)ZS)\) time bound
+for the relaxed solution, with subsequent coloring and witness
+recovery within the same bound.
+
+\section{A fixed-pair two-edge-failure oracle}\label{sec:faults}
+
+Dual fault-tolerant reachability has been studied in the
+single-source setting~\cite{choudhary}. We give the fixed-pair
+edge-failure index needed by our boundary algorithm.
+
+First identify all \(s\)-\(t\) bridge edges, meaning those on every
+\(s\)-\(t\) path. Each lies on \(P\). For each terminal copy
+\(p_j^-\), let \(i\) be its earliest reachable start index in the
+split graph. If \(i<j\), mark all the edges of \(P[i,j]\) as
+avoidable. A path avoiding the \(a\)-th reference edge must
+cross the \(a\)-th reference cut using a forward detour, so the
+unmarked edges are exactly the bridges. The earliest-index search
+and interval difference scan take \(O(n+m)\).
+
+Assign capacity two to bridge edges and capacity one elsewhere.
+Every \(s\)-\(t\) cut has capacity at least two. Find two unit
+augmentations and decompose the resulting flow into two paths
+\(A,B\) after dropping circulations. Build the residual graph of
+this flow. If it still has an \(s\)-\(t\) path, deleting two
+nonbridge edges cannot disconnect \(s,t\). Deleting a bridge
+disconnects them, and deleting a single nonbridge leaves them
+connected.
+
+Suppose the flow is maximum with value two. Two nonbridge edges
+\(e,f\) disconnect \(s,t\) precisely when both are saturated and
+the residual reachability closure of
+\(\{s,\operatorname{tail}(e),\operatorname{tail}(f)\}\) avoids
+\(\{t,\operatorname{head}(e),\operatorname{head}(f)\}\).
+Indeed, the cut reached after a successful deletion has capacity
+two, so both failed edges cross it and it has no outgoing residual
+arc. Conversely, if the closure avoids the target set, it is a
+residual-closed cut of capacity two containing \(e,f\) as its
+outgoing arcs.
+
+All three possible targets lie on \(A\) or \(B\), because the edges
+being tested are saturated. Each flow path has reverse residual
+arcs, so its vertices reachable from any vertex form a prefix.
+Compute strongly connected components of the residual graph
+and propagate the farthest reachable index on each of \(A,B\)
+along the condensation DAG. A reachability test to any of the
+three targets is now constant-time. The index, all group queries,
+and one final search to recover a successful witness together
+take \(O(n+m)\).
+
+\section{Three-edge hardness}\label{sec:hardness}
+
+Use the NP-complete unweighted \textsc{Max-Cut} problem on a simple
+undirected graph \(H\) with \(N\) vertices and \(M\) edges
+\cite{garey}. The target cut size is \(K\), with
+\(0\le K\le M\). The constructed directed graph has a reference branch
+and a competing branch, meeting only at \(s,t\).
+
+For every vertex \(v\) of \(H\), make two internally disjoint directed
+chains with common endpoints, of length \(\max\{2,\deg_H(v)\}\) each.
+Choosing a chain represents a bit \(x_v\). Put the choice gadgets in
+series, using a private unit edge between the merge of each gadget
+and the fork of the next. A path through these gadgets has length
+\[
+ T_0=\sum_{v\in V(H)} \max\{2,\deg_H(v)\}+N-1.
+\]
+For each edge \(e=\{u,v\}\) of \(H\), order the endpoints so \(u<v\).
+Reserve one edge on each chain of each endpoint gadget for \(e\).
+Group the reserved edges on the \(0\)-chain of \(u\) and the \(1\)-chain
+of \(v\) together. Group the other two reserved edges together.
+Each of these \(2M\) groups also gets its own unit edge on the reference
+chain of length \(L\). All unassigned edges have private groups.
+Pad the competing branch at its end to nominal weight \(T\), as
+specified below.
+
+Each assignment yields exactly one competing path. On every source
+edge, a cut assignment uses the two edges of one shared group. An
+uncut assignment uses one edge each from two groups. Thus the number
+of shared groups used by the path is \(2M-\cut(x)\). Take as an
+algebraic base the reference cost at multiplier \(1+r\) and the
+candidate cost at multiplier \(1-r\). Each used shared group
+contributes an adjustment of \(2r\): the low multiplier can be used
+for that group, and its single unit reference edge changes from high
+to low. An unused group keeps its reference edge high. It follows that
+\begin{equation}
+ \min_\delta(c_\delta(Q_x)-c_\delta(P))
+ =(1-r)T-(1+r)L+2r(2M-\cut(x)).
+ \label{eq:cutgap}
+\end{equation}
+
+\paragraph{A uniform reduction with rational weights.}
+Let \(\varepsilon=0\) for \Weak\ and \(\varepsilon=1\) for \Strict.
+For any rational \(0<r<1\), take \(L=T_0+2M+2\) and set
+\[
+ T=L+\frac{2r(L-2M+K)-\varepsilon r}{1-r}.
+\]
+Then \(T>L>T_0\). Use a single private edge of weight \(T-T_0\)
+to pad the competing branch. The gap in \eqref{eq:cutgap} becomes
+\(2r(K-\cut(x))-\varepsilon r\).
+With the comparison corresponding to \(\varepsilon\), the gap passes
+the threshold exactly when \(\cut(x)\ge K\). The padding weight has
+bit length polynomial in the combined encoding length of \(H,K,r\).
+
+\paragraph{Unit weights at any fixed interior radius.}
+Write \(r=p/q\) in lowest terms. Set \(U=q-p\), \(V=q+p\),
+\(D=2p=V-U\), and \(h=\gcd(U,V)\). Choose an integer \(L\) in the
+interval of \(U/h\) consecutive integers starting at \(T_0+2M+2\)
+that satisfies
+\[
+ VL\equiv D(2M-K)+\varepsilon h\pmod U.
+\]
+Since \(h\mid D\) and \(V/h\) is invertible modulo \(U/h\), such an \(L\)
+exists, including when \(U/h=1\). Set
+\[
+ T=\frac{VL-D(2M-K)-\varepsilon h}{U}.
+\]
+This is an integer. Moreover \(U(T-L)=D(L-2M+K)-\varepsilon h>0\),
+because \(0<h\le D\). Pad the competing branch with \(T-T_0\)
+private unit edges. Multiplying \eqref{eq:cutgap} by \(q\) now gives
+\(D(K-\cut(x))-\varepsilon h\), which has the required sign exactly
+when \(\cut(x)\ge K\). For fixed \(p,q\), the graph has \(O_r(N+M)\)
+vertices and edges.
+
+The branches consist of series and parallel compositions of chains.
+The reference branch is longer than a single edge, and the choice
+chains each have at least two edges. The private links separate
+successive forks and merges. Thus the constructed graph is simple,
+acyclic, planar, and two-terminal series-parallel, with maximum total
+degree three. The inequality \(T>L\) ensures a unique nominal shortest
+path.
+
+For membership in NP, a certificate is a distinct simple path and a
+choice of one endpoint for each group multiplier.
+Equation~\eqref{eq:group-gap} guarantees such a certificate whenever
+there is a witness. The certificate and its exact rational comparison
+can be checked in polynomial time. The problem's input promise can
+also be checked in polynomial time by a nominal shortest-path
+computation. This completes the hardness part of
+Theorem~\ref{thm:dichotomy}. Its two complementary universal stability
+questions are coNP-complete under the same restrictions.
+
+\paragraph{Relation to shortest paths with discounts.}
+Goldberg and McCabe~\cite[Theorem~1]{goldberg} constructed a
+unit-weight series-parallel discount instance with two-edge bundles.
+Its competing paths can be oriented forward through the gadgets and
+all have the same nominal length \(T_0\). The objective then rewards
+paths that complete more pairs. For each bundle, put a unit edge
+of the same group on a new reference chain, using singleton groups
+as needed for undiscounted edges. If a candidate completes \(B\)
+pairs, its length-\(T_0\) portion uses \(T_0-B\) distinct groups.
+At \(r=1/2\), adding \(u\) private unit edges to the competing branch
+gives twice its minimizing gap as \(3(T_0-L)+u-2B\).
+For a target of \(b\) completed pairs, take \(L\ge T_0+1\) large
+enough to place every bundle and set \(u=3(L-T_0)+2b\).
+The gap is nonpositive exactly when \(B\ge b\).
+Taking \(u-1\) private edges gives the corresponding strict comparison.
+This translation accounts for the connection between the earlier
+discount lower bound and the three-edge threshold in our model.
+
+\section{The reduction from Min-Weight 5-Clique}\label{sec:clique}
+
+Let \(A,B,C,D,E\) be the five parts with \(u\) vertices each and
+cross weights in \([0,W]\). An integer threshold \(T\) lies
+in \([0,10W]\). Write \(q=u^2\). Row \(i\) indexes \((a_i,b_i)\)
+lexicographically in \(A\times B\) and column \(j\) indexes
+\((c_j,d_j)\) in \(C\times D\). The reference portals occur in order
+\(s_1,\ldots,s_q,t_q,\ldots,t_1\). Only the \(s_i\) have entrances
+to the detour network and only the \(t_j\) have exits.
+Let \(H=1+r\), \(L=1-r\), and \(\theta=H/L\).
+
+Each network arc carries a nonnegative raw price \(x\), with
+nominal weight \((B_0+x)/L\) for a common baseline \(B_0>0\).
+An arc activated at row \(p\ge2\) has an equal-weight mate between
+\(s_{p-1}\) and \(s_p\). A column arc activated at \(p\ge2\) has
+its mate between \(t_p\) and \(t_{p-1}\). Each mate is a new reference
+edge. Arcs of phase one and permanently active arcs are singletons.
+At endpoints \(s_i,t_j\), an active arc pays \(B_0+x\)
+and an inactive arc pays \(\theta(B_0+x)\) by
+\eqref{eq:edgeweight}. For a row arc the test for activity is
+\(i\ge p\), and for a column arc it is \(j\ge p\).
+
+Set \(J=10W+2\). A row selector for part \(A\) or \(B\) has
+a common source and an output vertex per label. It has one arc
+per phase \(i\), from that source to the label of phase \(i\),
+with raw price \(J(q-i)\) and activation at \(i\).
+A column selector for \(C\) or \(D\) goes from the corresponding
+labels to a common sink, with price \(J(q-j)\) and activation at \(j\).
+For each \((Z,Z')\in\{A,B\}\times\{C,D\}\), make a component
+of a row selector for \(Z\), an arc for each original pair
+at its original price, and a column selector for \(Z'\).
+Each traversal uses three arcs. Concatenate the four components.
+
+The fifth component begins with the \(B\) row selector.
+From its output choose an arc to \(e\in E_0\) with price \(w(b,e)\).
+Take two matching arcs through copies of the same \(e\) in
+\(E_1,E_2\), followed by an arc at price \(w(e,d)\) into the
+\(D\) column selector. For each \(a\in A\) and \(e\in E\), the first
+matching offers a gate at price \(J(u-a)+w(a,e)\), activated when
+the row first has first coordinate \(a\). The second matching
+offers a gate for each \(c\in C\) and \(e\in E\), priced at
+\(J(u-c)+w(c,e)\) and activated when the column first has first
+coordinate \(c\). A route uses six arcs in the fifth component.
+The full network has \(O(u^2)\) edges and every route has
+\(h=18\) arcs.
+
+Define the current phase charges
+\[
+ S_i=5J(q-i)+J(u-a_i),\qquad
+ S'_j=5J(q-j)+J(u-c_j),\qquad Q_0=5J(q-1)+J(u-1).
+\]
+Choose \(B_0=1+(2Q_0+10W+1)/(\theta-1)\).
+An all-active route at \(s_i,t_j\) pays at least
+\(hB_0+S_i+S'_j\). Using an earlier phase on a selector or
+matching edge adds at least \(J\) to this lower bound.
+Using any inactive arc adds more than \(2Q_0+10W+1\) to
+the \(hB_0\) base. For each \(e\), a route using only current
+phases pays at most \(8W\) above \(hB_0+S_i+S'_j\).
+A shortest route therefore uses current phases and chooses
+one \(e\) to minimize its eight source-edge costs.
+
+Write \(X_i=c(P[s_i,s_q])\), \(Y_j=c(P[t_q,t_j])\),
+\(U=Q_0+1+H(T+1)/r\), and \(V=Q_0+1\). Give the
+entrance at \(s_i\) low price \(HX_i+U-S_i+w(a_i,b_i)\)
+and the exit at \(t_j\) low price \(HY_j+V-S'_j+w(c_j,d_j)\).
+They are positive singleton costs after division by \(L\).
+Put one private edge from \(s_q\) to \(t_q\) of nominal weight
+\(M=(U+V+hB_0+T+1/2)/H\).
+Subtracting \(H(X_i+M+Y_j)\) now gives the minimum gap
+\[
+ \min_{e\in E}
+ \ \sum_{\{x,y\}\subseteq\{a_i,b_i,c_j,d_j,e\}} w(x,y)
+ -T-\tfrac12.
+\]
+Both decisions solve the clique threshold. Every competitor has
+minimum gap at least \(-T-1/2\), and restoring nominal costs adds
+at least \(rM>T+1\) from the skipped private edge. Thus \(P\) is
+uniquely shortest. Matching costs indexed by a single update
+phase also appear in dynamic shortest-path reductions~\cite[Section~2]{saha}.
+Here the two independent endpoint indices enforce four labels
+and a common fifth label remains on the route.
+
+To enforce simplicity and maximum total degree three, replace each
+vertex by a binary incoming merge tree followed by a binary
+outgoing split tree. Each former incidence has a separate leaf.
+A single edge joins the roots. All old paths have unique lifts.
+Give the \(F\) new wiring edges singleton groups and nominal
+weight \(1/[16(F+1)]\) each. Any scenario gap changes by less than
+\(1/8\), preserving the half-integral threshold separation and the
+nominal uniqueness margin. The size remains \(O_r(u^2)\).
+All former weights have a common denominator depending only on \(r\),
+and adding the wiring denominator still gives polynomially
+bounded positive integer weights after a common scaling.
+
+An ordinary 5-Clique instance can be copied into five parts.
+Absent edges and copies of the same original vertex cost one,
+and genuine edges cost zero. Use \(T=0\).
+The reduction uses elementary graph construction, so the
+Combinatorial 5-Clique Hypothesis~\cite[Hypothesis~1.3]{lincoln}
+gives the stated lower bound. For the weighted source, binary search
+costs \(O(\log u)\) calls on polynomially bounded integer weights.
+The unrestricted consequence is a running-time transfer to
+Min-Weight 5-Clique, for which polynomial improvements over
+\(u^5\) have been announced~\cite[Corollary~39]{almanw}.
+
+\section{Parallel comparisons for exact radii}\label{sec:parallelradius}
+
+The prices of the split-graph portals and fixed arcs are affine in
+\(r\). A block pair fixes every arc's affine formula.
+A parallel distance algorithm of work \(W_c\) and depth \(D_c\)
+that operates on weights through additions, subtractions and
+comparisons can be simulated on one side of the desired threshold.
+At each comparison layer, sort the affine intersection points and
+binary search them using the numerical decision of cost \(T_d\).
+The conventions in Appendix~\ref{sec:radius} determine the sides
+even at an intersection equal to the threshold. Each surviving
+weight is a single affine expression for the chosen execution.
+The complete algorithm takes
+\(O((W_c+T_dD_c)\log(W_c+2))\) arithmetic operations
+by layered parametric search~\cite[minimum cost-to-time ratio application]{karczmarzs}.
+Weight-independent setup may be done separately and charged to work.
+
+If the genuine predicate is false at \(r=1\), return infinity.
+Return zero directly when \Weak\ is true at zero.
+A finite strict threshold is below one. Nonforward queries
+have positive gap below one and nonnegative gap at one. With
+the weak convention of approaching the threshold from below
+and the strict convention of approaching it from above, the
+computed minimum therefore tends to zero at the true threshold.
+Its final affine branch has negative slope. Solve for its zero.
+The minimizing cell is part of the execution. In that cell a single
+shortest path with lexicographic weight \((w(\rho),-w')\) for weak
+and \((w(\rho),w')\) for strict
+reproduces the comparison order on the relevant side. At weak
+radius one, use the legal witness from the boundary test.
+After clearing input denominators, the affine expressions and
+intersection rationals have polynomial bit lengths.
+
+For general digraphs set \(N=n+m\),
+\(b=\min\{K,\lceil N^{3/4}\rceil\}\). There are \(O(N^{1/2})\)
+initial rectangles. At each initial rectangle, apply the
+parallel APSP algorithm of Karczmarz and Sankowski
+\cite[Theorem~1]{karczmarzs}. With depth parameter
+\(d=\min\{n',\lceil N^{1/4}\rceil\}\) on \(n'\) vertices and
+\(m'\) arcs, its work \(\widetilde O(n'm'+(n'/d)^3)\) is
+\(\widetilde O(N^{9/4})\) and its depth is
+\(\widetilde O(N^{1/4})\). For descendants, use min-plus
+repeated squaring with zero diagonal entries. On \(q\)
+vertices it has \(\widetilde O(q^3)\) work and polylogarithmic
+depth. The descendants cost \(\widetilde O(K^2b)\) work.
+Thus \(W_c=\widetilde O(N^{11/4})\), \(D_c=\widetilde O(N^{1/4})\),
+and \(T_d=\widetilde O(N^{5/2})\) give
+\(\widetilde O(N^{11/4})\) strongly polynomial time.
+Using repeated squaring also at the root of a single full rectangle
+gives a self-contained \(\widetilde O(N^3)\) alternative.
+
+For bounded treewidth, start with Appendix~\ref{sec:tw}'s
+decomposition of the graph with portals. Replace every high-degree
+tree node by a chain of identical bags with one attachment per
+old neighbor. The resulting tree has maximum degree three
+and linear size. While the tree has more than four times as
+many nodes as marked nodes, a constant fraction are unmarked
+leaves or degree-two nodes. Greedily choose a constant fraction
+of these at mutual distance at least three and eliminate them
+in parallel. Their local computations have disjoint neighborhoods.
+Prepare the schedule in linear time per rectangle because
+the rounds shrink the tree geometrically. Each local closure
+is a polylogarithmic-depth min-plus computation on \(O(w+1)\)
+vertices. Across all rectangles, the work is
+\(\widetilde O((w+1)^3(N+K^2))\) and the depth is polylogarithmic.
+Using the bounded-treewidth numerical decision preserves this
+bound up to polylogarithmic factors. The OVC lower bound
+transfers to exact radii by comparing the requested threshold
+with the fixed radius used in the reduction.
+
+\section{Subexponential evaluation with unit weights}\label{sec:unitregret}
+Encode a candidate by edge bits. At internal vertices the selected
+in- and out-degrees coincide and are at most one. The selected
+degrees are \((0,1)\) at the source and \((1,0)\) at the sink.
+These constraints take linear size and give a path with optional
+disjoint cycles. Removing cycles cannot increase cost in any scenario.
+For fixed \(r=p/q\), a group contributes \(qd_g+p|d_g|\), where
+\(d_g\) is its reference count minus its selected count.
+Shift each constant-size table output to be nonnegative.
+A balanced sum uses \(O(m/2^j)\) width-\(O(j+1)\) adders
+at height \(j\). Threshold comparison and gate encoding give
+linear-size 3-CNF. Binary search with the fixed-width SAT
+algorithm~\cite{ethfalse} computes exact regret in \(2^{o(n+m)}\) time.
+
+\end{document}
